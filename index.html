@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bholanath Store POS</title>
-    <meta name="theme-color" content="#23272f">
+    <meta name="theme-color" content="#1e222a">
     
     <!-- Google Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -17,21 +17,27 @@
 
     <style>
         :root {
-            --bg-color: #1c2026; --primary-red: #ff6b78; --green-paid: #4ade80; 
-            --orange-credit: #fbbf24; --text-dark: #f1f5f9; --text-muted: rgba(241, 245, 249, 0.72);
-            --border-color: rgba(255, 255, 255, 0.32);
+            --bg-color: #181b21; --primary-red: #ff6b78; --green-paid: #4ade80; 
+            --orange-credit: #fbbf24; --text-dark: #f8fafc; --text-muted: rgba(248, 250, 252, 0.74);
             --status-bar-height: 44px;
-            --glass-bg: rgba(255, 255, 255, 0.12);
-            --glass-bg-strong: rgba(255, 255, 255, 0.18);
-            --glass-border: 1px solid rgba(255, 255, 255, 0.34);
-            --side-glow: -3px 0 14px rgba(255, 255, 255, 0.16), 3px 0 14px rgba(255, 255, 255, 0.16), inset 1px 0 8px rgba(255, 255, 255, 0.22), inset -1px 0 8px rgba(255, 255, 255, 0.22);
-            --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.32), var(--side-glow);
+            --crystal-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 46%, rgba(255, 255, 255, 0.14) 100%);
+            --crystal-bg-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.2) 100%);
+            --crystal-border-top: rgba(255, 255, 255, 0.62);
+            --crystal-border-left: rgba(255, 255, 255, 0.48);
+            --crystal-border-right: rgba(255, 255, 255, 0.24);
+            --crystal-border-bottom: rgba(255, 255, 255, 0.2);
+            --side-glow: -3px 0 15px rgba(255, 255, 255, 0.2), 3px 0 15px rgba(255, 255, 255, 0.2), inset 0 1.5px 1px rgba(255, 255, 255, 0.65), inset 1px 0 8px rgba(255, 255, 255, 0.24), inset -1px 0 8px rgba(255, 255, 255, 0.24);
+            --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), var(--side-glow);
         }
         /* Added touch-action manipulation to remove 300ms click delay on mobile */
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; touch-action: manipulation; }
         
         body { 
-            background: linear-gradient(145deg, #16181d 0%, #262b33 38%, #363c46 70%, #191c22 100%);
+            background:
+                radial-gradient(circle at 18% 15%, rgba(255, 255, 255, 0.22) 0%, transparent 42%),
+                radial-gradient(circle at 84% 78%, rgba(255, 255, 255, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 55% 42%, rgba(203, 213, 225, 0.12) 0%, transparent 50%),
+                linear-gradient(145deg, #13161b 0%, #242933 36%, #343b47 68%, #171a20 100%);
             background-attachment: fixed;
             min-height: 100vh;
             color: var(--text-dark); 
@@ -48,20 +54,20 @@
             position: fixed;
             top: 0;
             height: 100vh;
-            width: 110px;
+            width: 115px;
             z-index: -1;
             pointer-events: none;
         }
         body::before {
             left: -45px;
-            background: radial-gradient(ellipse at left center, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.1) 45%, transparent 78%);
-            box-shadow: inset 4px 0 24px rgba(255, 255, 255, 0.28);
+            background: radial-gradient(ellipse at left center, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.12) 45%, transparent 78%);
+            box-shadow: inset 4px 0 26px rgba(255, 255, 255, 0.34);
             animation: sideGlowPulse 6s ease-in-out infinite alternate;
         }
         body::after {
             right: -45px;
-            background: radial-gradient(ellipse at right center, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.1) 45%, transparent 78%);
-            box-shadow: inset -4px 0 24px rgba(255, 255, 255, 0.28);
+            background: radial-gradient(ellipse at right center, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.12) 45%, transparent 78%);
+            box-shadow: inset -4px 0 26px rgba(255, 255, 255, 0.34);
             animation: sideGlowPulse 6s ease-in-out infinite alternate-reverse;
         }
         @keyframes sideGlowPulse {
@@ -72,30 +78,30 @@
         #statusBarSpacer {
             position: fixed; top: 0; left: 0; width: 100%;
             height: var(--status-bar-height);
-            background: rgba(30, 34, 42, 0.62);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.28);
-            box-shadow: 0 2px 16px rgba(0, 0, 0, 0.3), inset 0 -1px 8px rgba(255, 255, 255, 0.18);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 100%);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28), inset 0 -1px 8px rgba(255, 255, 255, 0.24);
             z-index: 100000;
             display: flex; align-items: center; justify-content: center;
             color: #ffffff; font-weight: 700; font-size: 16px; letter-spacing: 1.2px;
-            text-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+            text-shadow: 0 0 14px rgba(255, 255, 255, 0.65);
         }
 
-        /* Complete Grey Glassy Bottom Navbar with Glowing White Active State */
+        /* Real Crystal Glass Bottom Navbar */
         .navbar { 
-            background: rgba(34, 38, 46, 0.58);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-top: 1px solid rgba(255, 255, 255, 0.32);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 100%);
+            backdrop-filter: blur(24px) saturate(190%);
+            -webkit-backdrop-filter: blur(24px) saturate(190%);
+            border-top: 1px solid rgba(255, 255, 255, 0.5);
             display: flex; justify-content: space-around; padding: 7px 10px; 
-            box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.38), inset 0 1px 10px rgba(255, 255, 255, 0.2); 
+            box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.36), inset 0 1.5px 1px rgba(255, 255, 255, 0.65); 
             position: fixed; bottom: 0; width: 100%; z-index: 100; 
         }
         .nav-btn { 
             background: transparent; border: 1px solid transparent; font-size: 11px; font-weight: 600; 
-            color: rgba(255, 255, 255, 0.68); cursor: pointer; 
+            color: rgba(255, 255, 255, 0.72); cursor: pointer; 
             display: flex; flex-direction: column; align-items: center; flex: 1; 
             padding: 6px 4px; border-radius: 14px;
             transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
@@ -103,9 +109,12 @@
         .nav-btn i { font-size: 19px; margin-bottom: 3px; transition: transform 0.22s ease; }
         .nav-btn.active { 
             color: #ffffff; 
-            background: rgba(255, 255, 255, 0.2);
-            border-color: rgba(255, 255, 255, 0.5);
-            box-shadow: 0 0 18px rgba(255, 255, 255, 0.42), var(--side-glow);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.12));
+            border-top: 1px solid rgba(255, 255, 255, 0.78);
+            border-left: 1px solid rgba(255, 255, 255, 0.6);
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.75);
             text-shadow: 0 0 10px rgba(255, 255, 255, 0.95);
             transform: translateY(-2px);
         }
@@ -125,120 +134,177 @@
         /* Headings & Helper Text */
         .section > h2, .section > h3, .section > div > h2 {
             color: #ffffff;
-            text-shadow: 0 0 12px rgba(255, 255, 255, 0.32);
+            text-shadow: 0 0 14px rgba(255, 255, 255, 0.38);
             margin-bottom: 10px;
         }
         .section > p, #home > div[style*="font-size:12px"], #products > div[style*="font-size:12px"], #customersSec > div[style*="font-size:12px"] {
-            color: rgba(255, 255, 255, 0.82) !important;
+            color: rgba(255, 255, 255, 0.84) !important;
         }
         #invoiceCountDisplay, #productCountDisplay, #customerCountDisplay {
             color: #ffffff !important;
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
         }
 
-        /* Grey Transparent Glassy Inputs & Selects */
+        /* Crystal Clear Glass Inputs & Selects */
         input, select { 
             width: 100%; padding: 11px 14px; margin-bottom: 12px; 
-            border: 1px solid rgba(255, 255, 255, 0.32); 
-            border-radius: 12px; outline: none; font-size: 14px; 
-            background: rgba(255, 255, 255, 0.13);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid var(--crystal-border-top);
+            border-left: 1px solid var(--crystal-border-left);
+            border-right: 1px solid var(--crystal-border-right);
+            border-bottom: 1px solid var(--crystal-border-bottom);
+            border-radius: 13px; outline: none; font-size: 14px; 
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.12) 100%);
+            backdrop-filter: blur(18px) saturate(170%);
+            -webkit-backdrop-filter: blur(18px) saturate(170%);
             color: #ffffff;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), inset 1px 0 6px rgba(255, 255, 255, 0.18), inset -1px 0 6px rgba(255, 255, 255, 0.18);
+            box-shadow: 0 5px 16px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 1px 0 8px rgba(255, 255, 255, 0.18), inset -1px 0 8px rgba(255, 255, 255, 0.18);
             transition: all 0.2s ease;
         }
-        input::placeholder { color: rgba(255, 255, 255, 0.62); }
+        input::placeholder { color: rgba(255, 255, 255, 0.65); }
         input:focus { 
-            border-color: rgba(255, 255, 255, 0.85); 
-            background: rgba(255, 255, 255, 0.2);
-            box-shadow: 0 0 16px rgba(255, 255, 255, 0.35), inset 0 0 8px rgba(255, 255, 255, 0.22);
+            border-color: rgba(255, 255, 255, 0.9); 
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.1) 100%);
+            box-shadow: 0 0 18px rgba(255, 255, 255, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+        }
+        .upi-locked {
+            opacity: 0.85;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04)) !important;
+            cursor: default;
         }
 
-        /* Complete Grey & Transparent Glassy Buttons with White Glowing Side Effects */
+        /* Crystal Glass Buttons with Specular Sheen & White Glowing Side Effects */
         .btn-red, .btn-green, .btn-blue, .btn-gray { 
+            position: relative;
+            overflow: hidden;
             color: #ffffff; 
-            border: 1px solid rgba(255, 255, 255, 0.42); 
-            padding: 12px 15px; border-radius: 12px; cursor: pointer; 
+            border-top: 1px solid rgba(255, 255, 255, 0.72);
+            border-left: 1px solid rgba(255, 255, 255, 0.55);
+            border-right: 1px solid rgba(255, 255, 255, 0.28);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+            padding: 12px 15px; border-radius: 13px; cursor: pointer; 
             font-weight: 600; font-size: 14px; 
             display: inline-flex; align-items: center; justify-content: center; gap: 7px; 
             transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease; 
             width: 100%;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3), -3px 0 14px rgba(255, 255, 255, 0.2), 3px 0 14px rgba(255, 255, 255, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.45);
-            text-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3), -3px 0 15px rgba(255, 255, 255, 0.22), 3px 0 15px rgba(255, 255, 255, 0.22), inset 0 1.5px 1px rgba(255, 255, 255, 0.7);
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.42);
+        }
+        .btn-red::before, .btn-green::before, .btn-blue::before, .btn-gray::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 48%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
         }
         .btn-red:active, .btn-green:active, .btn-blue:active, .btn-gray:active {
             transform: scale(0.96);
-            background: rgba(255, 255, 255, 0.3) !important;
-            box-shadow: 0 0 20px rgba(255, 255, 255, 0.45);
+            background: var(--crystal-bg-hover) !important;
+            box-shadow: 0 0 22px rgba(255, 255, 255, 0.52);
         }
-        .btn-red { background: linear-gradient(135deg, rgba(160, 168, 180, 0.3), rgba(88, 96, 108, 0.42)); }
-        .btn-green { background: linear-gradient(135deg, rgba(145, 155, 168, 0.26), rgba(74, 82, 94, 0.4)); }
-        .btn-blue { background: linear-gradient(135deg, rgba(175, 183, 195, 0.28), rgba(95, 103, 116, 0.42)); }
-        .btn-gray { background: linear-gradient(135deg, rgba(120, 128, 140, 0.24), rgba(55, 62, 72, 0.42)); }
+        .btn-red { background: linear-gradient(135deg, rgba(255, 255, 255, 0.26), rgba(148, 163, 184, 0.14) 55%, rgba(255, 255, 255, 0.18)); }
+        .btn-green { background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(148, 163, 184, 0.12) 55%, rgba(255, 255, 255, 0.16)); }
+        .btn-blue { background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(160, 174, 192, 0.14) 55%, rgba(255, 255, 255, 0.18)); }
+        .btn-gray { background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(100, 116, 139, 0.16) 55%, rgba(255, 255, 255, 0.12)); }
 
-        /* Grey Glassy Tabs */
+        /* Mini Crystal Icon Button (Final Price Edit / UPI Edit) */
+        .mini-glass-btn {
+            width: 30px; height: 30px; border-radius: 9px;
+            border-top: 1px solid rgba(255, 255, 255, 0.68);
+            border-left: 1px solid rgba(255, 255, 255, 0.5);
+            border-right: 1px solid rgba(255, 255, 255, 0.25);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08));
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            color: #ffffff; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 12px; flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25), 0 0 10px rgba(255, 255, 255, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+        .mini-glass-btn:active { transform: scale(0.9); box-shadow: 0 0 14px rgba(255,255,255,0.5); }
+
+        /* Crystal Glass Tabs */
         .tabs { 
             display: flex; 
-            background: rgba(255, 255, 255, 0.1); 
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.32);
-            border-radius: 14px; margin-bottom: 15px; overflow: hidden; padding: 4px; gap: 4px;
+            background: var(--crystal-bg);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border-top: 1px solid var(--crystal-border-top);
+            border-left: 1px solid var(--crystal-border-left);
+            border-right: 1px solid var(--crystal-border-right);
+            border-bottom: 1px solid var(--crystal-border-bottom);
+            border-radius: 15px; margin-bottom: 15px; overflow: hidden; padding: 4px; gap: 4px;
             box-shadow: var(--glass-shadow); 
         }
         .tab { 
             flex: 1; text-align: center; padding: 9px; font-weight: 600; font-size: 13px; 
-            cursor: pointer; border-radius: 10px; border-bottom: none; 
-            color: rgba(255, 255, 255, 0.76); transition: all 0.22s ease; 
+            cursor: pointer; border-radius: 11px; border: 1px solid transparent; 
+            color: rgba(255, 255, 255, 0.78); transition: all 0.22s ease; 
         }
         .tab.active { 
             color: #ffffff; 
-            background: rgba(255, 255, 255, 0.24); 
-            border: 1px solid rgba(255, 255, 255, 0.55);
-            box-shadow: 0 0 14px rgba(255, 255, 255, 0.32), inset 0 0 8px rgba(255, 255, 255, 0.25);
-            text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.14)); 
+            border-top: 1px solid rgba(255, 255, 255, 0.78);
+            border-left: 1px solid rgba(255, 255, 255, 0.55);
+            border-right: 1px solid rgba(255, 255, 255, 0.28);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow: 0 0 16px rgba(255, 255, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
         }
 
-        /* Grey Transparent Glassy Cards with White Glowing Side Edges */
+        /* Real Crystal Glass Cards with Top Gloss & White Glowing Side Edges */
         .card { 
-            background: var(--glass-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: var(--glass-border);
-            padding: 12px; border-radius: 14px; margin-bottom: 10px; 
+            background: var(--crystal-bg);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border-top: 1px solid var(--crystal-border-top);
+            border-left: 1px solid var(--crystal-border-left);
+            border-right: 1px solid var(--crystal-border-right);
+            border-bottom: 1px solid var(--crystal-border-bottom);
+            padding: 12px; border-radius: 15px; margin-bottom: 10px; 
             box-shadow: var(--glass-shadow); 
             color: #f8fafc;
             display: flex; align-items: center; gap: 10px; 
             transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease; 
             position: relative; overflow: hidden; user-select: none; -webkit-touch-callout: none; 
         }
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 42%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+        }
         .card:active { transform: scale(0.985); }
 
-        /* Performance-optimized product cards (zero lag on 300+ items) */
+        /* Performance-optimized crystal product cards (zero lag on 300+ items) */
         .product-card {
-            backdrop-filter: blur(7px);
-            -webkit-backdrop-filter: blur(7px);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             contain: layout style paint;
             content-visibility: auto;
             contain-intrinsic-size: 86px;
         }
+        .product-card::before { display: none; }
 
-        .card-img { width: 45px; height: 60px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.3); }
-        .fallback-icon { width: 45px; height: 60px; border-radius: 8px; background: rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.78); border: 1px solid rgba(255,255,255,0.28); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .card-img { width: 45px; height: 60px; border-radius: 9px; object-fit: cover; box-shadow: 0 3px 10px rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.45); }
+        .fallback-icon { width: 45px; height: 60px; border-radius: 9px; background: rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.82); border: 1px solid rgba(255,255,255,0.42); display: flex; align-items: center; justify-content: center; font-size: 22px; }
         .card-content { flex: 1; pointer-events: none; }
-        .badge { padding: 3px 9px; border-radius: 12px; font-size: 10px; font-weight: bold; color: #fff; border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 0 8px rgba(255,255,255,0.18); }
+        .badge { padding: 3px 9px; border-radius: 12px; font-size: 10px; font-weight: bold; color: #fff; border: 1px solid rgba(255,255,255,0.5); box-shadow: 0 0 10px rgba(255,255,255,0.22); }
         .bg-paid { background: rgba(34, 197, 94, 0.45); } .bg-credit { background: rgba(239, 68, 68, 0.48); }
 
-        /* Glassy Panels inside Add Sell & Cart Items */
+        /* Crystal Glass Panels inside Add Sell & Cart Items */
         .glass-panel {
-            background: var(--glass-bg) !important;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: var(--glass-border) !important;
-            border-radius: 14px !important;
+            background: var(--crystal-bg) !important;
+            backdrop-filter: blur(20px) saturate(185%);
+            -webkit-backdrop-filter: blur(20px) saturate(185%);
+            border-top: 1px solid var(--crystal-border-top) !important;
+            border-left: 1px solid var(--crystal-border-left) !important;
+            border-right: 1px solid var(--crystal-border-right) !important;
+            border-bottom: 1px solid var(--crystal-border-bottom) !important;
+            border-radius: 15px !important;
             box-shadow: var(--glass-shadow) !important;
             color: #f8fafc;
         }
@@ -257,18 +323,20 @@
             z-index: 5;
         }
         #cartList > div {
-            background: var(--glass-bg) !important;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: var(--glass-border);
-            border-left: 3px solid rgba(255, 255, 255, 0.75) !important;
-            border-radius: 12px !important;
+            background: var(--crystal-bg) !important;
+            backdrop-filter: blur(16px) saturate(175%);
+            -webkit-backdrop-filter: blur(16px) saturate(175%);
+            border-top: 1px solid var(--crystal-border-top);
+            border-right: 1px solid var(--crystal-border-right);
+            border-bottom: 1px solid var(--crystal-border-bottom);
+            border-left: 3px solid rgba(255, 255, 255, 0.85) !important;
+            border-radius: 13px !important;
             box-shadow: var(--glass-shadow) !important;
             color: #ffffff;
         }
-        #cartList > p { color: rgba(255, 255, 255, 0.78); font-weight: 500; }
+        #cartList > p { color: rgba(255, 255, 255, 0.8); font-weight: 500; }
 
-        /* Floating Quick-Add Product Button (Grey Glassy + White Glow) */
+        /* Floating Quick-Add Product Button (Crystal Glass + White Glow) */
         #fabQuickAddProduct {
             position: fixed;
             bottom: 84px;
@@ -279,83 +347,86 @@
             gap: 8px;
             padding: 12px 18px;
             border-radius: 50px;
-            border: 1px solid rgba(255, 255, 255, 0.62);
-            background: linear-gradient(135deg, rgba(160, 168, 180, 0.42), rgba(55, 62, 74, 0.65));
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid rgba(255, 255, 255, 0.82);
+            border-left: 1px solid rgba(255, 255, 255, 0.65);
+            border-right: 1px solid rgba(255, 255, 255, 0.35);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(148, 163, 184, 0.16) 52%, rgba(255, 255, 255, 0.22));
+            backdrop-filter: blur(20px) saturate(190%);
+            -webkit-backdrop-filter: blur(20px) saturate(190%);
             color: #ffffff;
             font-weight: 600;
             font-size: 13px;
             cursor: pointer;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), 0 0 18px rgba(255, 255, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), 0 0 20px rgba(255, 255, 255, 0.4), inset 0 1.5px 1px rgba(255, 255, 255, 0.78);
             animation: fabFloat 2.4s ease-in-out infinite;
             transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
             width: auto;
         }
         #fabQuickAddProduct:active { transform: scale(0.92); }
         @keyframes fabFloat {
-            0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), 0 0 14px rgba(255, 255, 255, 0.35), 0 0 0 0 rgba(255, 255, 255, 0.4); }
-            50% { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 20px rgba(255, 255, 255, 0.45), 0 0 0 9px rgba(255, 255, 255, 0); }
+            0%, 100% { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), 0 0 16px rgba(255, 255, 255, 0.38), 0 0 0 0 rgba(255, 255, 255, 0.45), inset 0 1.5px 1px rgba(255, 255, 255, 0.78); }
+            50% { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48), 0 0 22px rgba(255, 255, 255, 0.5), 0 0 0 9px rgba(255, 255, 255, 0), inset 0 1.5px 1px rgba(255, 255, 255, 0.78); }
         }
 
         .card-opts { 
             position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
-            background: rgba(24, 28, 34, 0.86); 
+            background: rgba(20, 24, 30, 0.84); 
             display: flex; align-items: center; justify-content: space-evenly; 
             opacity: 0; pointer-events: none; transition: opacity 0.2s ease; 
-            z-index: 10; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 10; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
         }
         .card-opts.show { opacity: 1; pointer-events: auto; }
-        .opt-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.48); background: rgba(255,255,255,0.16); box-shadow: 0 0 12px rgba(255,255,255,0.22); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.16s ease; }
+        .opt-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.62); background: linear-gradient(135deg, rgba(255,255,255,0.28), rgba(255,255,255,0.1)); box-shadow: 0 0 14px rgba(255,255,255,0.28), inset 0 1px 1px rgba(255,255,255,0.65); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.16s ease; }
         .opt-btn:active { transform: scale(0.88); }
 
-        .selected-card { background: rgba(255, 255, 255, 0.25) !important; border-color: rgba(255, 255, 255, 0.85) !important; box-shadow: 0 0 20px rgba(255, 255, 255, 0.42) !important; transform: scale(0.985); }
+        .selected-card { background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.16)) !important; border-color: rgba(255, 255, 255, 0.92) !important; box-shadow: 0 0 22px rgba(255, 255, 255, 0.48) !important; transform: scale(0.985); }
         #selectionBar { 
             position: fixed; top: var(--status-bar-height); left: 0; width: 100%; 
-            background: rgba(45, 50, 60, 0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(255,255,255,0.4);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(45, 50, 60, 0.88)); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.52);
             color: white; display: flex; justify-content: space-between; align-items: center; 
             padding: 12px 20px; z-index: 99999; transform: translateY(-100%); 
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 6px 20px rgba(0,0,0,0.4), 0 0 14px rgba(255,255,255,0.2); 
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 6px 20px rgba(0,0,0,0.4), 0 0 14px rgba(255,255,255,0.26); 
         }
         #selectionBar.show { transform: translateY(0); }
         #selectionBar button { background: none; border: none; color: white; font-size: 18px; margin-left: 20px; cursor: pointer; }
 
         /* BARCODE SCANNER */
         #customScannerModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 100001; justify-content: center; align-items: center; flex-direction: column; padding: 15px; }
-        .scanner-container { position: relative; width: 100%; max-width: 360px; border-radius: 16px; overflow: hidden; background: #000; box-shadow: 0 5px 24px rgba(255, 255, 255, 0.35); border: 2px solid rgba(255, 255, 255, 0.75); }
+        .scanner-container { position: relative; width: 100%; max-width: 360px; border-radius: 16px; overflow: hidden; background: #000; box-shadow: 0 5px 24px rgba(255, 255, 255, 0.35); border: 2px solid rgba(255, 255, 255, 0.78); }
         #reader { width: 100%; }
         .scan-laser { width: 100%; height: 2px; background: #ffffff; position: absolute; top: 0; left: 0; box-shadow: 0 0 15px 3px #ffffff; animation: scan-anim 1.5s infinite linear alternate; z-index: 10; pointer-events: none; }
         @keyframes scan-anim { 0% { top: 15%; } 100% { top: 85%; } }
         .scanner-controls { display: flex; gap: 10px; margin-top: 15px; width: 100%; max-width: 360px; }
-        .scan-btn { flex: 1; padding: 12px; border: 1px solid rgba(255,255,255,0.4); border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 14px; }
+        .scan-btn { flex: 1; padding: 12px; border: 1px solid rgba(255,255,255,0.48); border-radius: 11px; font-weight: 600; cursor: pointer; font-size: 14px; backdrop-filter: blur(12px); }
 
         /* NATIVE CAMERA MODAL FOR PHOTOS */
         #photoCameraModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 100005; flex-direction: column; justify-content: center; align-items: center; }
         #photoVideo { width: 100%; height: 80%; object-fit: cover; background: #111; }
         .photo-controls { display: flex; justify-content: space-around; align-items: center; height: 20%; width: 100%; background: #000; padding: 10px; }
 
-        /* Grey Glassy Modals (printArea stays pure white for crisp PDF) */
+        /* Crystal Glass Modals (printArea stays pure white for crisp PDF) */
         #invoiceModal, #creditPayModal { 
             display: none; position: fixed; top: var(--status-bar-height); left: 0; width: 100%; 
             height: calc(100% - var(--status-bar-height)); 
-            background: linear-gradient(145deg, rgba(22, 24, 29, 0.96), rgba(45, 50, 60, 0.96));
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
+            background: linear-gradient(145deg, rgba(20, 24, 30, 0.94), rgba(48, 54, 65, 0.94));
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
             z-index: 5000; overflow-y: auto; 
             animation: sectionFadeIn 0.22s ease;
         }
         #creditPayModal h2, #creditPayModal label { color: #ffffff; }
         .top-bar { 
-            background: rgba(255, 255, 255, 0.14); 
-            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08)); 
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.42);
             padding: 12px 15px; display: flex; align-items: center; 
             box-shadow: 0 2px 14px rgba(0,0,0,0.28); position: sticky; top: 0; z-index: 5001; 
         }
         .top-bar button { background: none; border: none; font-size: 16px; font-weight: 600; color: #ffffff; display: flex; align-items: center; gap: 8px; cursor: pointer; }
         
-        #printArea { padding: 20px; max-width: 600px; margin: 14px auto 0; background: #fff; color: #1b263b; position: relative; overflow: hidden; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.38), 0 0 18px rgba(255,255,255,0.2); }
+        #printArea { padding: 20px; max-width: 600px; margin: 14px auto 0; background: #fff; color: #1b263b; position: relative; overflow: hidden; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.38), 0 0 20px rgba(255,255,255,0.24); }
         .watermark { position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 60px; font-weight: 800; opacity: 0.1; letter-spacing: 5px; border: 5px solid; padding: 10px 20px; border-radius: 10px; pointer-events: none; }
         .wm-paid { color: #2a9d8f; border-color: #2a9d8f; } .wm-credit { color: #e63946; border-color: #e63946; }
         .invoice-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; color: #1b263b; }
@@ -364,38 +435,44 @@
         
         .suggestions-box { 
             position: absolute; left: 0; width: 100%; 
-            background: rgba(30, 34, 42, 0.96); 
-            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.52); 
-            border-radius: 12px; max-height: 220px; overflow-y: auto; z-index: 3000; display: none; 
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 255, 255, 0.25); 
+            background: rgba(26, 30, 38, 0.94); 
+            backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border-top: 1px solid rgba(255, 255, 255, 0.68);
+            border-left: 1px solid rgba(255, 255, 255, 0.5);
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 13px; max-height: 220px; overflow-y: auto; z-index: 3000; display: none; 
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58), 0 0 20px rgba(255, 255, 255, 0.28); 
         }
-        .suggestion-item { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; color: #ffffff; }
+        .suggestion-item { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; color: #ffffff; }
         .suggestion-item:last-child { border-bottom: none; }
-        .suggestion-item:hover, .suggestion-item:active { background: rgba(255, 255, 255, 0.18); }
+        .suggestion-item:hover, .suggestion-item:active { background: rgba(255, 255, 255, 0.22); }
         
         #syncIndicator { 
             position: fixed; top: 50px; right: 12px; 
-            background: rgba(25, 29, 36, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255,255,255,0.4);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(25, 29, 36, 0.85)); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.52);
             color: #fff; padding: 7px 14px; border-radius: 20px; font-size: 11px; z-index: 9999; display: none; 
-            box-shadow: 0 4px 14px rgba(0,0,0,0.4), 0 0 12px rgba(255,255,255,0.22); font-weight: 500; 
+            box-shadow: 0 4px 16px rgba(0,0,0,0.4), 0 0 14px rgba(255,255,255,0.28); font-weight: 500; 
         }
         #cloudStatusText {
-            background: rgba(255, 255, 255, 0.14);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: var(--crystal-bg);
+            backdrop-filter: blur(16px);
+            border-top: 1px solid var(--crystal-border-top);
+            border-left: 1px solid var(--crystal-border-left);
+            border-right: 1px solid var(--crystal-border-right);
+            border-bottom: 1px solid var(--crystal-border-bottom);
             padding: 8px 16px;
             border-radius: 20px;
             display: inline-block;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), 0 0 12px rgba(255, 255, 255, 0.18);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), 0 0 14px rgba(255, 255, 255, 0.22);
         }
 
-        /* --- PHONEPE STYLE SUCCESS OVERLAY (GREY GLASSY) --- */
+        /* --- PHONEPE STYLE SUCCESS OVERLAY (CRYSTAL GLASS) --- */
         #successOverlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(145deg, rgba(24, 28, 35, 0.96), rgba(56, 62, 74, 0.96));
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            background: linear-gradient(145deg, rgba(22, 26, 33, 0.94), rgba(56, 62, 74, 0.94));
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
             z-index: 999999;
             display: none; flex-direction: column; align-items: center; justify-content: center;
             color: white; text-align: center;
@@ -405,7 +482,7 @@
             width: 100px; height: 100px; border-radius: 50%; background: rgba(255, 255, 255, 0.95);
             display: flex; align-items: center; justify-content: center; 
             margin-bottom: 25px; 
-            box-shadow: 0 0 28px rgba(255, 255, 255, 0.65);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.72);
             animation: pulse-ring 1.5s infinite;
         }
         .check-circle i {
@@ -426,11 +503,11 @@
             0% { transform: translateY(20px); opacity: 0; }
             100% { transform: translateY(0); opacity: 1; }
         }
-        #successText { font-size: 24px; font-weight: 700; margin-bottom: 30px; opacity: 0; animation: slideUpFade 0.5s ease 0.2s forwards; text-shadow: 0 0 12px rgba(255,255,255,0.4); }
+        #successText { font-size: 24px; font-weight: 700; margin-bottom: 30px; opacity: 0; animation: slideUpFade 0.5s ease 0.2s forwards; text-shadow: 0 0 12px rgba(255,255,255,0.45); }
         #successActions { display: flex; justify-content: center; width: 100%; max-width: 250px; padding: 0 20px; opacity: 0; animation: slideUpFade 0.5s ease 0.3s forwards; }
         
         .success-btn { width: 100%; padding: 14px; border-radius: 30px; font-weight: bold; font-size: 16px; cursor: pointer; border: 2px solid white; transition: 0.2s; }
-        .success-btn-solid { background: rgba(255, 255, 255, 0.92); color: #1e222a; box-shadow: 0 0 18px rgba(255,255,255,0.45); }
+        .success-btn-solid { background: rgba(255, 255, 255, 0.92); color: #1e222a; box-shadow: 0 0 18px rgba(255,255,255,0.48); }
         .success-btn-solid:active { transform: scale(0.95); }
         
         #successCloseBtn { position: absolute; top: 30px; right: 25px; background: none; border: none; color: white; font-size: 32px; cursor: pointer; display: none; opacity: 0.8; transition: 0.2s; }
@@ -492,7 +569,7 @@
             <h2 id="sellTitle">New Sale</h2>
             <button class="btn-gray" style="width: auto; padding: 7px 14px;" onclick="showSection('home')">Back</button>
         </div>
-        <div class="glass-panel cust-search-panel" style="padding:12px; margin-bottom:15px; border-left:3px solid rgba(255,255,255,0.75) !important;">
+        <div class="glass-panel cust-search-panel" style="padding:12px; margin-bottom:15px; border-left:3px solid rgba(255,255,255,0.8) !important;">
             <div style="position:relative; z-index:70;">
                 <input type="text" id="custName" placeholder="Customer Name" style="margin-bottom:8px;" oninput="showCustomerSuggestions(this.value)" autocomplete="off">
                 <div id="custSuggestions" class="suggestions-box" style="top: 46px; z-index: 3500;"></div>
@@ -508,7 +585,11 @@
         </div>
         <div id="cartList" style="min-height: 100px;"></div>
         
-        <input type="text" id="upiId" placeholder="UPI ID (Optional for QR Code)" style="margin-top: 10px;">
+        <!-- SAVED UPI ID WITH EDIT BUTTON -->
+        <div style="display:flex; gap:8px; align-items:center; margin-top:10px; margin-bottom:12px;">
+            <input type="text" id="upiId" placeholder="UPI ID (Optional for QR Code)" style="margin-bottom:0; flex:1;" onkeydown="if(event.key==='Enter') toggleUpiEdit()">
+            <button class="btn-gray" id="btnEditUpi" style="width:46px; height:44px; padding:0; flex-shrink:0;" onclick="toggleUpiEdit()" title="Save / Edit UPI ID"><i class="fas fa-check"></i></button>
+        </div>
         
         <div class="glass-panel" style="padding:15px; margin-top:5px;">
             <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:14px;"><span>Sub Total:</span> <span>₹<span id="cartTotal">0.00</span></span></div>
@@ -628,7 +709,7 @@
             <h2>Customer Profile</h2>
             <button class="btn-gray" style="width: auto; padding: 7px 14px;" onclick="showSection('customersSec')">Back</button>
         </div>
-        <div class="card" style="display:block; border-left:3px solid rgba(255,255,255,0.8); pointer-events:none; margin-bottom: 15px;">
+        <div class="card" style="display:block; border-left:3px solid rgba(255,255,255,0.85); pointer-events:none; margin-bottom: 15px;">
             <h3 id="cdName" style="margin-bottom:5px; color:#ffffff;"></h3>
             <p style="font-size:12px; color:rgba(255,255,255,0.72); margin-bottom:10px;">Phone: <span id="cdPhone"></span></p>
             <p style="font-size:14px; font-weight:600;">Total Sales Amount: <span style="color:var(--green-paid);">₹<span id="cdTotalSales">0.00</span></span></p>
@@ -706,10 +787,10 @@
     <div id="photoCameraModal">
         <video id="photoVideo" muted autoplay playsinline></video>
         <div class="photo-controls">
-            <button onclick="togglePhotoFlashlight()" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.4); padding:12px 18px; border-radius:8px; font-size:18px;"><i class="fas fa-bolt"></i></button>
-            <button onclick="flipPhotoCamera()" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.4); padding:12px 18px; border-radius:8px; font-size:18px;"><i class="fas fa-sync"></i></button>
+            <button onclick="togglePhotoFlashlight()" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.45); padding:12px 18px; border-radius:8px; font-size:18px;"><i class="fas fa-bolt"></i></button>
+            <button onclick="flipPhotoCamera()" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.45); padding:12px 18px; border-radius:8px; font-size:18px;"><i class="fas fa-sync"></i></button>
             <button onclick="capturePhoto()" style="width:70px; height:70px; border-radius:50%; background:rgba(255,255,255,0.88); border:4px solid #fff; cursor:pointer; box-shadow:0 0 18px rgba(255,255,255,0.65);"></button>
-            <button onclick="closePhotoCamera()" style="background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.35); padding:12px 18px; border-radius:8px; font-size:18px;"><i class="fas fa-times"></i></button>
+            <button onclick="closePhotoCamera()" style="background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.4); padding:12px 18px; border-radius:8px; font-size:18px;"><i class="fas fa-times"></i></button>
         </div>
     </div>
 
@@ -745,6 +826,8 @@
         let customers = JSON.parse(localStorage.getItem('bs_customers')) || []; 
         let lastSyncTime = parseInt(localStorage.getItem('bs_last_sync')) || 0;
         let lastProductsSyncTime = parseInt(localStorage.getItem('bs_products_sync')) || 0;
+        let savedUpiId = localStorage.getItem('bs_saved_upi') || '';
+        let isUpiEditing = false;
         
         let cart = []; 
         let totalAmount = 0;
@@ -752,6 +835,7 @@
         let currentInvoiceData = null;
         let activeCreditEditIndex = -1;
         let activeEditInvoiceIndex = -1; 
+        let editingFinalPriceIndex = -1;
         let base64ImageString = ""; 
         let currentCustomerDetailIndex = -1;
         let isChecklistMode = false; 
@@ -763,6 +847,64 @@
         let isPressing = false;
         let activeOptionsId = null; 
         let successAutoTimer = null; 
+
+        // --- HELPER: ITEM FINAL TOTAL (RESPECTS MANUAL OVERRIDE) ---
+        function getItemTotal(item) {
+            if (item && item.customTotal !== undefined && item.customTotal !== null && !isNaN(item.customTotal)) {
+                return Number(item.customTotal);
+            }
+            return (Number(item.cartPrice) || 0) * (Number(item.qty) || 0);
+        }
+
+        // --- PERMANENT SAVED UPI ID HANDLERS ---
+        function loadSavedUpiToInput(overrideVal = null) {
+            const inp = document.getElementById('upiId');
+            const btn = document.getElementById('btnEditUpi');
+            if (!inp || !btn) return;
+            const val = overrideVal !== null ? overrideVal : savedUpiId;
+            inp.value = val;
+            if (val) {
+                inp.readOnly = true;
+                inp.classList.add('upi-locked');
+                isUpiEditing = false;
+                btn.innerHTML = '<i class="fas fa-pen"></i>';
+                btn.title = 'Edit UPI ID';
+            } else {
+                inp.readOnly = false;
+                inp.classList.remove('upi-locked');
+                isUpiEditing = true;
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                btn.title = 'Save UPI ID';
+            }
+        }
+
+        function toggleUpiEdit() {
+            const inp = document.getElementById('upiId');
+            const btn = document.getElementById('btnEditUpi');
+            if (!inp || !btn) return;
+            if (!isUpiEditing) {
+                isUpiEditing = true;
+                inp.readOnly = false;
+                inp.classList.remove('upi-locked');
+                inp.focus();
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                btn.title = 'Save UPI ID';
+            } else {
+                const val = inp.value.trim();
+                savedUpiId = val;
+                localStorage.setItem('bs_saved_upi', savedUpiId);
+                if (val) {
+                    isUpiEditing = false;
+                    inp.readOnly = true;
+                    inp.classList.add('upi-locked');
+                    btn.innerHTML = '<i class="fas fa-pen"></i>';
+                    btn.title = 'Edit UPI ID';
+                    showSyncToast('UPI ID Saved!');
+                } else {
+                    showSyncToast('UPI ID Cleared');
+                }
+            }
+        }
 
         // --- IMPROVED LOUD & CRISP GLASSY CLICK SOUND ENGINE (OFFLINE WEB AUDIO) ---
         let uiAudioCtx = null;
@@ -986,6 +1128,7 @@
         }
 
         window.onload = () => { 
+            loadSavedUpiToInput();
             refreshActiveView(); 
             fetchFromFirebase(); 
         }
@@ -1077,7 +1220,7 @@
                 matches.forEach(c => { 
                     let idx = customers.indexOf(c);
                     html += `<div class="suggestion-item" onclick="selectCustomerByIndex(${idx})">
-                        <i class="fas fa-user" style="color:rgba(255,255,255,0.75);"></i> <span>${c.name} ${c.phone ? ' - '+c.phone : ''}</span>
+                        <i class="fas fa-user" style="color:rgba(255,255,255,0.78);"></i> <span>${c.name} ${c.phone ? ' - '+c.phone : ''}</span>
                     </div>`; 
                 });
                 box.innerHTML = html;
@@ -1186,7 +1329,7 @@
                 let due = custStats[c.name] ? custStats[c.name].due : 0;
                 
                 html += `
-                <div class="card ${isSelected}" style="border-left:3px solid ${due > 0 ? 'var(--primary-red)' : 'rgba(255,255,255,0.75)'}; cursor:pointer; margin-bottom:8px;"
+                <div class="card ${isSelected}" style="border-left:3px solid ${due > 0 ? 'var(--primary-red)' : 'rgba(255,255,255,0.82)'}; cursor:pointer; margin-bottom:8px;"
                      onmousedown="handleStartPress('customer', ${realIndex})" onmouseleave="handleEndPress()" onmouseup="handleEndPress()" ontouchstart="handleStartPress('customer', ${realIndex})" ontouchmove="handleEndPress()" ontouchend="handleEndPress()" onclick="handleItemClick('customer', ${realIndex}, event)">
                     
                     <div class="fallback-icon" style="width:40px;height:40px;font-size:18px;"><i class="fas fa-user"></i></div>
@@ -1271,7 +1414,8 @@
             let tbody = '';
             currentInvoiceData.items.forEach((p, i) => { 
                 let chk = isChecklistMode ? `<input type="checkbox" id="chkItem_${i}" checked onchange="recalcChecklist()" style="width:16px; height:16px; margin-right:8px; vertical-align:middle; accent-color:#333;">` : '';
-                tbody += `<tr><td>${chk}<span id="itemName_${i}">${p.name}</span></td><td>${p.qty}</td><td>₹${p.cartPrice}</td><td>₹${p.qty * p.cartPrice}</td></tr>`; 
+                let itemTot = Number(getItemTotal(p).toFixed(2));
+                tbody += `<tr><td>${chk}<span id="itemName_${i}">${p.name}</span></td><td>${p.qty}</td><td>₹${p.cartPrice}</td><td>₹${itemTot}</td></tr>`; 
             });
             document.getElementById('invoiceTableBody').innerHTML = tbody;
             
@@ -1290,7 +1434,7 @@
                 let cb = document.getElementById(`chkItem_${i}`);
                 let nameSpan = document.getElementById(`itemName_${i}`);
                 if(cb && cb.checked) {
-                    newTotal += (p.qty * p.cartPrice);
+                    newTotal += getItemTotal(p);
                     nameSpan.style.textDecoration = 'none';
                     nameSpan.style.color = 'inherit';
                 } else if(cb && !cb.checked) {
@@ -1321,7 +1465,7 @@
                 let cb = document.getElementById(`chkItem_${i}`);
                 if(cb && cb.checked) {
                     newItems.push(p);
-                    newTotal += (p.qty * p.cartPrice);
+                    newTotal += getItemTotal(p);
                 }
             });
             
@@ -1355,8 +1499,8 @@
             if (!t) {
                 t = document.createElement('div');
                 t.id = 'pdfToast';
-                t.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(28,32,40,0.92);color:#fff;border:1px solid rgba(255,255,255,0.4);' +
-                    'padding:10px 18px;border-radius:20px;font-size:13px;z-index:1000001;display:none;max-width:85%;text-align:center;box-shadow:0 0 16px rgba(255,255,255,0.25);';
+                t.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(28,32,40,0.92);color:#fff;border:1px solid rgba(255,255,255,0.45);' +
+                    'padding:10px 18px;border-radius:20px;font-size:13px;z-index:1000001;display:none;max-width:85%;text-align:center;box-shadow:0 0 16px rgba(255,255,255,0.28);';
                 document.body.appendChild(t);
             }
             t.textContent = msg;
@@ -1501,7 +1645,7 @@
             text += `*Items:*\n`;
             
             inv.items.forEach((item, index) => {
-                let itemTotal = item.qty * item.cartPrice;
+                let itemTotal = Number(getItemTotal(item).toFixed(2));
                 text += `${index + 1}. ${item.name} (x${item.qty}) - ₹${itemTotal}\n`;
             });
             
@@ -1841,10 +1985,11 @@
         }
 
         function openNewSale() {
-            cart = []; activeEditInvoiceIndex = -1; 
+            cart = []; activeEditInvoiceIndex = -1; editingFinalPriceIndex = -1;
             document.getElementById('sellTitle').innerText = "New Sale";
             document.getElementById('custName').value = ''; document.getElementById('custPhone').value = ''; 
-            document.getElementById('receivedAmt').value = ''; document.getElementById('upiId').value = '';
+            document.getElementById('receivedAmt').value = ''; 
+            loadSavedUpiToInput();
             
             document.getElementById('searchProductGroup').style.display = 'flex';
             document.getElementById('btnDirectEntry').style.display = 'none';
@@ -1853,10 +1998,11 @@
         }
 
         function openAddCreditDirect() {
-            cart = []; activeEditInvoiceIndex = -1;
+            cart = []; activeEditInvoiceIndex = -1; editingFinalPriceIndex = -1;
             document.getElementById('sellTitle').innerText = "New Credit Sale";
             document.getElementById('custName').value = ''; document.getElementById('custPhone').value = ''; 
-            document.getElementById('receivedAmt').value = ''; document.getElementById('upiId').value = '';
+            document.getElementById('receivedAmt').value = ''; 
+            loadSavedUpiToInput();
             
             document.getElementById('searchProductGroup').style.display = 'flex'; 
             document.getElementById('btnDirectEntry').style.display = 'block'; 
@@ -1873,12 +2019,13 @@
             stopProp(e); closeAllOptions();
             const inv = salesHistory[index];
             activeEditInvoiceIndex = index; 
-            cart = [...inv.items];
+            editingFinalPriceIndex = -1;
+            cart = inv.items.map(it => ({ ...it }));
             document.getElementById('sellTitle').innerText = "Edit Sale";
             document.getElementById('custName').value = inv.custName === "Walk-in Customer" ? "" : inv.custName; 
             document.getElementById('custPhone').value = inv.custPhone || '';
             document.getElementById('receivedAmt').value = inv.received || '';
-            document.getElementById('upiId').value = inv.upi || '';
+            loadSavedUpiToInput(inv.upi || savedUpiId);
             
             document.getElementById('searchProductGroup').style.display = 'flex';
             document.getElementById('btnDirectEntry').style.display = inv.status === "CREDIT" ? 'block' : 'none';
@@ -2067,22 +2214,74 @@
         }
         function customQty(index, val) { const newQty = parseInt(val); if(newQty > 0) { cart[index].qty = newQty; updateCart(); } }
         function customPrice(index, val) { const newPrice = parseFloat(val); if(!isNaN(newPrice) && newPrice >= 0) { cart[index].cartPrice = newPrice; updateCart(); } }
+
+        // --- DIRECT FINAL PRODUCT PRICE EDIT ---
+        function startEditFinalPrice(index) {
+            editingFinalPriceIndex = index;
+            updateCart();
+            setTimeout(() => {
+                const el = document.getElementById(`customTotalInput_${index}`);
+                if (el) { el.focus(); el.select(); }
+            }, 30);
+        }
+
+        function saveCustomFinalPrice(index) {
+            const el = document.getElementById(`customTotalInput_${index}`);
+            if (!el) return;
+            const raw = el.value.trim();
+            if (raw === '') {
+                delete cart[index].customTotal;
+            } else {
+                const parsed = parseFloat(raw);
+                if (!isNaN(parsed) && parsed >= 0) {
+                    cart[index].customTotal = parsed;
+                }
+            }
+            editingFinalPriceIndex = -1;
+            updateCart();
+        }
+
+        function resetCustomFinalPrice(index) {
+            delete cart[index].customTotal;
+            editingFinalPriceIndex = -1;
+            updateCart();
+        }
         
         function updateCart() {
             const list = document.getElementById('cartList'); totalAmount = 0;
             if(cart.length === 0) { list.innerHTML = '<p style="text-align:center;padding:20px;">Cart is empty.</p>'; document.getElementById('cartTotal').innerText="0.00"; calculateDue(); return; }
             let html = '';
             cart.forEach((item, i) => {
-                const subtotal = item.cartPrice * item.qty; totalAmount += subtotal;
+                const subtotal = getItemTotal(item);
+                const isManualTotal = item.customTotal !== undefined && item.customTotal !== null && !isNaN(item.customTotal);
+                totalAmount += subtotal;
+
+                let finalPriceHtml = '';
+                if (editingFinalPriceIndex === i) {
+                    finalPriceHtml = `
+                        <div style="display:flex; align-items:center; gap:4px;">
+                            <span style="font-size:13px; color:#fff;">₹</span>
+                            <input type="number" id="customTotalInput_${i}" value="${subtotal}" style="width:74px; height:32px; margin:0; padding:2px 6px; text-align:right; font-weight:700;" onkeydown="if(event.key==='Enter') saveCustomFinalPrice(${i})">
+                            <button type="button" class="mini-glass-btn" onclick="saveCustomFinalPrice(${i})" title="Apply Final Price" style="color:var(--green-paid);"><i class="fas fa-check"></i></button>
+                            ${isManualTotal ? `<button type="button" class="mini-glass-btn" onclick="resetCustomFinalPrice(${i})" title="Reset to Normal"><i class="fas fa-undo"></i></button>` : ''}
+                        </div>`;
+                } else {
+                    finalPriceHtml = `
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <div style="font-weight:700; color:${isManualTotal ? '#fef08a' : '#ffffff'}; text-shadow:0 0 8px rgba(255,255,255,0.4);">₹${subtotal.toFixed(2)}</div>
+                            <button type="button" class="mini-glass-btn" onclick="startEditFinalPrice(${i})" title="Edit Final Price"><i class="fas fa-pen"></i></button>
+                        </div>`;
+                }
+
                 html += `<div style="padding:10px; border-radius:10px; margin-bottom:8px;">
-                    <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:600;"><span>${i+1}. ${item.name}</span> <i class="fas fa-times" style="color:var(--primary-red); cursor:pointer;" onclick="cart.splice(${i},1); updateCart();"></i></div>
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:600;"><span>${i+1}. ${item.name}</span> <i class="fas fa-times" style="color:var(--primary-red); cursor:pointer;" onclick="if(editingFinalPriceIndex===${i}) editingFinalPriceIndex=-1; cart.splice(${i},1); updateCart();"></i></div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                         <div style="display:flex; gap:5px; align-items:center;">
                             <input type="number" value="${item.qty}" onchange="customQty(${i}, this.value)" style="width:48px; height:32px; text-align:center; margin:0; padding:2px;">
                             <span style="color:rgba(255,255,255,0.75);">x ₹</span>
-                            <input type="number" value="${item.cartPrice}" onchange="customPrice(${i}, this.value)" style="width:65px; height:32px; margin:0; padding:2px;">
+                            <input type="number" value="${item.cartPrice}" onchange="customPrice(${i}, this.value)" style="width:62px; height:32px; margin:0; padding:2px;">
                         </div>
-                        <div style="font-weight:700; color:#ffffff; text-shadow:0 0 8px rgba(255,255,255,0.4);">₹${subtotal.toFixed(2)}</div>
+                        ${finalPriceHtml}
                     </div>
                 </div>`;
             });
@@ -2112,7 +2311,12 @@
             }
 
             let rec = isHistory ? hData.received : (parseFloat(document.getElementById('receivedAmt').value) || 0);
-            let upi = isHistory ? hData.upi : document.getElementById('upiId').value;
+            let upi = isHistory ? hData.upi : document.getElementById('upiId').value.trim();
+            if (!isHistory && upi && upi !== savedUpiId) {
+                savedUpiId = upi;
+                localStorage.setItem('bs_saved_upi', savedUpiId);
+                loadSavedUpiToInput(savedUpiId);
+            }
             let total = isHistory ? hData.total : totalAmount;
             let due = total - rec; due = due > 0 ? due : 0; let status = due > 0 ? 'CREDIT' : 'PAID';
 
@@ -2121,7 +2325,7 @@
             const data = isHistory ? hData : {
                 custName: cName, custPhone: cPhone,
                 upi: upi, date: new Date().toLocaleString(), invNo: invNumber,
-                items: [...cart], total, received: rec, due, status
+                items: cart.map(it => ({ ...it })), total, received: rec, due, status
             };
             prepareInvoiceDOM(data);
 
@@ -2160,9 +2364,10 @@
             
             showSuccessOverlay("Payment Successful!", true); 
 
-            cart = []; 
+            cart = []; editingFinalPriceIndex = -1;
             document.getElementById('custName').value = ''; document.getElementById('custPhone').value = ''; 
-            document.getElementById('receivedAmt').value = ''; document.getElementById('upiId').value = '';
+            document.getElementById('receivedAmt').value = ''; 
+            loadSavedUpiToInput();
             updateCart();
         }
 
@@ -2227,7 +2432,7 @@
                 const isSelected = selectedIndexes.has(realIndex) ? 'selected-card' : '';
                 
                 html += `
-                <div class="card ${isSelected}" style="border-left:3px solid rgba(255,255,255,0.5); cursor:pointer;"
+                <div class="card ${isSelected}" style="border-left:3px solid rgba(255,255,255,0.55); cursor:pointer;"
                      onmousedown="handleStartPress('trash', ${realIndex})" onmouseleave="handleEndPress()" onmouseup="handleEndPress()" ontouchstart="handleStartPress('trash', ${realIndex})" ontouchmove="handleEndPress()" ontouchend="handleEndPress()" onclick="handleItemClick('trash', ${realIndex}, event)">
                     <div class="card-content">
                         <h4><del>${sale.custName}</del></h4>
