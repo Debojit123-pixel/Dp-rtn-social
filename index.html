@@ -4,486 +4,468 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bholanath Store POS</title>
-    <meta name="theme-color" content="#1e222a">
     
     <!-- Google Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
     <!-- Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js"></script>
 
     <style>
         :root {
-            --bg-color: #181b21; --primary-red: #ff6b78; --green-paid: #4ade80; 
-            --orange-credit: #fbbf24; --text-dark: #f8fafc; --text-muted: rgba(248, 250, 252, 0.74);
-            --status-bar-height: 44px;
-            --crystal-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.09) 100%);
-            --crystal-bg-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.14) 100%);
-            --crystal-border-top: rgba(255, 255, 255, 0.36);
-            --crystal-border-left: rgba(255, 255, 255, 0.26);
-            --crystal-border-right: rgba(255, 255, 255, 0.14);
-            --crystal-border-bottom: rgba(255, 255, 255, 0.12);
-            --side-glow: -1px 0 6px rgba(255, 255, 255, 0.08), 1px 0 6px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.34);
-            --glass-shadow: 0 8px 22px rgba(0, 0, 0, 0.32), var(--side-glow);
+            --bg-color: #061836;
+            --primary-red: #ff4d6d;
+            --green-paid: #2ec4b6;
+            --orange-credit: #facc15;
+            --text-dark: #ffffff;
+            --border-color: rgba(255, 255, 255, 0.34);
+
+            /* Liquid Transparent Glass Tokens */
+            --liquid-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.04) 52%, rgba(255, 255, 255, 0.12) 100%);
+            --liquid-bg-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 52%, rgba(255, 255, 255, 0.18) 100%);
+            --liquid-border: 1px solid rgba(255, 255, 255, 0.32);
+            --liquid-shadow: 0 12px 34px rgba(2, 12, 38, 0.28),
+                             inset 0 1.5px 1.5px rgba(255, 255, 255, 0.62),
+                             inset 0 -2px 10px rgba(135, 206, 255, 0.16),
+                             inset 1.5px 0 6px rgba(255, 255, 255, 0.18);
         }
-        /* Added touch-action manipulation to remove 300ms click delay on mobile */
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; touch-action: manipulation; }
-        
-        body { 
-            background: linear-gradient(155deg, #12151a 0%, #1d222b 45%, #242a34 78%, #13161c 100%);
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: radial-gradient(circle at 18% 15%, #2563eb 0%, transparent 45%),
+                        radial-gradient(circle at 85% 25%, #0ea5e9 0%, transparent 42%),
+                        radial-gradient(circle at 50% 90%, #1d4ed8 0%, transparent 50%),
+                        linear-gradient(145deg, #041029 0%, #0a2558 45%, #113e8a 78%, #071b42 100%);
             background-attachment: fixed;
             min-height: 100vh;
-            color: var(--text-dark); 
-            padding-top: var(--status-bar-height); 
-            padding-bottom: 85px; 
-            overflow-x: hidden; 
-            -webkit-tap-highlight-color: transparent; 
+            color: var(--text-dark);
+            padding-bottom: 100px;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
             position: relative;
         }
 
-        /* Subtle White Edge Glow (no milky background wash) */
+        /* Animated Liquid Blur Blue Background Orbs */
         body::before, body::after {
-            content: "";
+            content: '';
             position: fixed;
-            top: 0;
-            height: 100vh;
-            width: 18px;
+            border-radius: 50%;
+            filter: blur(78px);
             z-index: -1;
             pointer-events: none;
-            opacity: 0.45;
+            animation: liquidFloat 11s ease-in-out infinite alternate;
         }
         body::before {
-            left: 0;
-            background: linear-gradient(to right, rgba(255, 255, 255, 0.11), transparent);
+            width: 340px; height: 340px;
+            top: -70px; left: -80px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.65), rgba(37, 99, 235, 0.18));
         }
         body::after {
-            right: 0;
-            background: linear-gradient(to left, rgba(255, 255, 255, 0.11), transparent);
+            width: 380px; height: 380px;
+            bottom: -90px; right: -80px;
+            background: radial-gradient(circle, rgba(96, 165, 250, 0.6), rgba(30, 64, 175, 0.22));
+            animation-delay: -5.5s;
+        }
+        @keyframes liquidFloat {
+            0% { transform: translate(0px, 0px) scale(1); }
+            100% { transform: translate(26px, 22px) scale(1.1); }
         }
 
-        #statusBarSpacer {
-            position: fixed; top: 0; left: 0; width: 100%;
-            height: var(--status-bar-height);
-            background: rgba(20, 24, 30, 0.72);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.22);
-            box-shadow: 0 3px 14px rgba(0, 0, 0, 0.32);
-            z-index: 100000;
-            display: flex; align-items: center; justify-content: center;
-            color: #ffffff; font-weight: 700; font-size: 16px; letter-spacing: 1.2px;
-        }
-
-        /* Clear Glass Bottom Navbar */
-        .navbar { 
-            background: rgba(22, 26, 33, 0.72);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-top: 1px solid rgba(255, 255, 255, 0.26);
-            display: flex; justify-content: space-around; padding: 7px 10px; 
-            box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.38); 
-            position: fixed; bottom: 0; width: 100%; z-index: 100; 
-        }
-        .nav-btn { 
-            background: transparent; border: 1px solid transparent; font-size: 11px; font-weight: 600; 
-            color: rgba(255, 255, 255, 0.7); cursor: pointer; 
-            display: flex; flex-direction: column; align-items: center; flex: 1; 
-            padding: 6px 4px; border-radius: 14px;
-            transition: all 0.22s ease;
-        }
-        .nav-btn i { font-size: 19px; margin-bottom: 3px; transition: transform 0.2s ease; }
-        .nav-btn.active { 
-            color: #ffffff; 
-            background: rgba(255, 255, 255, 0.16);
-            border-color: rgba(255, 255, 255, 0.42);
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-            transform: translateY(-2px);
-        }
-        .nav-btn.active i { transform: scale(1.1); }
-
-        /* Smooth Section Entrance Animation */
-        .section { display: none; padding: 18px 15px; max-width: 800px; margin: 0 auto; }
-        .section.active { 
-            display: block; 
-            animation: sectionFadeIn 0.22s ease;
-        }
-        @keyframes sectionFadeIn {
-            0% { opacity: 0; transform: translateY(6px); }
-            100% { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Headings & Helper Text */
-        .section > h2, .section > h3, .section > div > h2 {
-            color: #ffffff;
-            margin-bottom: 10px;
-        }
-        .section > p, #home > div[style*="font-size:12px"], #products > div[style*="font-size:12px"], #customersSec > div[style*="font-size:12px"] {
-            color: rgba(255, 255, 255, 0.8) !important;
-        }
-        #invoiceCountDisplay, #productCountDisplay, #customerCountDisplay {
-            color: #ffffff !important;
-        }
-
-        /* Clear Glass Inputs & Selects */
-        input, select { 
-            width: 100%; padding: 11px 14px; margin-bottom: 12px; 
-            border-top: 1px solid var(--crystal-border-top);
-            border-left: 1px solid var(--crystal-border-left);
-            border-right: 1px solid var(--crystal-border-right);
-            border-bottom: 1px solid var(--crystal-border-bottom);
-            border-radius: 12px; outline: none; font-size: 14px; 
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            color: #ffffff;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-            transition: all 0.2s ease;
-        }
-        input::placeholder { color: rgba(255, 255, 255, 0.58); }
-        input:focus { 
-            border-color: rgba(255, 255, 255, 0.65); 
-            background: rgba(255, 255, 255, 0.14);
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.16);
-        }
-        .upi-locked {
-            opacity: 0.84;
-            background: rgba(255, 255, 255, 0.05) !important;
-            cursor: default;
-        }
-
-        /* Clear Glass Buttons */
-        .btn-red, .btn-green, .btn-blue, .btn-gray { 
-            position: relative;
-            overflow: hidden;
-            color: #ffffff; 
-            border-top: 1px solid rgba(255, 255, 255, 0.44);
-            border-left: 1px solid rgba(255, 255, 255, 0.3);
-            border-right: 1px solid rgba(255, 255, 255, 0.18);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-            padding: 12px 15px; border-radius: 12px; cursor: pointer; 
-            font-weight: 600; font-size: 14px; 
-            display: inline-flex; align-items: center; justify-content: center; gap: 7px; 
-            transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease; 
-            width: 100%;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3), 0 0 8px rgba(255, 255, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-        }
-        .btn-red:active, .btn-green:active, .btn-blue:active, .btn-gray:active {
-            transform: scale(0.96);
-            background: var(--crystal-bg-hover) !important;
-        }
-        .btn-red { background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(120, 130, 145, 0.12)); }
-        .btn-green { background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(95, 110, 125, 0.12)); }
-        .btn-blue { background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(110, 125, 145, 0.12)); }
-        .btn-gray { background: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(75, 85, 100, 0.14)); }
-
-        /* Mini Clear Glass Icon Button */
-        .mini-glass-btn {
-            width: 30px; height: 30px; border-radius: 9px;
-            border: 1px solid rgba(255, 255, 255, 0.38);
-            background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-            color: #ffffff; cursor: pointer;
-            display: inline-flex; align-items: center; justify-content: center;
-            font-size: 12px; flex-shrink: 0;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25), 0 0 6px rgba(255, 255, 255, 0.12);
-            transition: transform 0.15s ease;
-        }
-        .mini-glass-btn:active { transform: scale(0.9); }
-
-        /* Clear Glass Tabs */
-        .tabs { 
-            display: flex; 
-            background: var(--crystal-bg);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.24);
-            border-radius: 14px; margin-bottom: 15px; overflow: hidden; padding: 4px; gap: 4px;
-            box-shadow: var(--glass-shadow); 
-        }
-        .tab { 
-            flex: 1; text-align: center; padding: 9px; font-weight: 600; font-size: 13px; 
-            cursor: pointer; border-radius: 10px; border: 1px solid transparent; 
-            color: rgba(255, 255, 255, 0.72); transition: all 0.2s ease; 
-        }
-        .tab.active { 
-            color: #ffffff; 
-            background: rgba(255, 255, 255, 0.18); 
-            border-color: rgba(255, 255, 255, 0.45);
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.16);
-        }
-
-        /* Clear Glass Cards */
-        .card { 
-            background: var(--crystal-bg);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-top: 1px solid var(--crystal-border-top);
-            border-left: 1px solid var(--crystal-border-left);
-            border-right: 1px solid var(--crystal-border-right);
-            border-bottom: 1px solid var(--crystal-border-bottom);
-            padding: 12px; border-radius: 14px; margin-bottom: 10px; 
-            box-shadow: var(--glass-shadow); 
-            color: #f8fafc;
-            display: flex; align-items: center; gap: 10px; 
-            transition: transform 0.16s ease, box-shadow 0.2s ease; 
-            position: relative; overflow: hidden; user-select: none; -webkit-touch-callout: none; 
-        }
-        .card:active { transform: scale(0.985); }
-
-        /* Performance-optimized clear product cards */
-        .product-card {
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            contain: layout style paint;
-            content-visibility: auto;
-            contain-intrinsic-size: 86px;
-        }
-
-        .card-img { width: 45px; height: 60px; border-radius: 8px; object-fit: cover; box-shadow: 0 3px 8px rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.28); }
-        .fallback-icon { width: 45px; height: 60px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.78); border: 1px solid rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 22px; }
-        .card-content { flex: 1; pointer-events: none; }
-        .badge { padding: 3px 9px; border-radius: 12px; font-size: 10px; font-weight: bold; color: #fff; border: 1px solid rgba(255,255,255,0.32); }
-        .bg-paid { background: rgba(34, 197, 94, 0.35); } .bg-credit { background: rgba(239, 68, 68, 0.38); }
-
-        /* Glass Panels inside Add Sell & Cart Items */
-        .glass-panel {
-            background: var(--crystal-bg) !important;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-top: 1px solid var(--crystal-border-top) !important;
-            border-left: 1px solid var(--crystal-border-left) !important;
-            border-right: 1px solid var(--crystal-border-right) !important;
-            border-bottom: 1px solid var(--crystal-border-bottom) !important;
-            border-radius: 14px !important;
-            box-shadow: var(--glass-shadow) !important;
-            color: #f8fafc;
-        }
-        .cust-search-panel { position: relative; z-index: 60; overflow: visible !important; }
-        #searchProductGroup { position: relative; z-index: 20; }
-        #cartList { position: relative; z-index: 5; }
-        #cartList > div {
-            background: var(--crystal-bg) !important;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-top: 1px solid var(--crystal-border-top);
-            border-right: 1px solid var(--crystal-border-right);
-            border-bottom: 1px solid var(--crystal-border-bottom);
-            border-left: 3px solid rgba(255, 255, 255, 0.65) !important;
-            border-radius: 12px !important;
-            box-shadow: var(--glass-shadow) !important;
-            color: #ffffff;
-        }
-        #cartList > p { color: rgba(255, 255, 255, 0.76); font-weight: 500; }
-
-        /* Floating Quick-Add Product Button */
-        #fabQuickAddProduct {
+        /* Floating Liquid Glass Bottom Navigation Bar */
+        .navbar {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.14) 100%);
+            backdrop-filter: blur(26px) saturate(190%);
+            -webkit-backdrop-filter: blur(26px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.36);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.68);
+            box-shadow: 0 14px 36px rgba(2, 12, 40, 0.42),
+                        inset 0 2px 3px rgba(255, 255, 255, 0.55),
+                        inset 0 -3px 12px rgba(125, 211, 252, 0.16);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 10px;
             position: fixed;
-            bottom: 84px;
-            right: 16px;
-            z-index: 950;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 26px);
+            max-width: 770px;
+            border-radius: 30px;
+            z-index: 100;
+        }
+        .nav-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.55);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            padding: 6px 4px;
+            border-radius: 22px;
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+        .nav-btn i { font-size: 19px; margin-bottom: 3px; transition: all 0.28s ease; }
+        .nav-btn.active {
+            color: #ffffff;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08));
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 0 18px rgba(255, 255, 255, 0.45),
+                        inset 0 1.5px 2px rgba(255, 255, 255, 0.8);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 1), 0 0 22px rgba(215, 240, 255, 0.95);
+        }
+        .nav-btn.active i {
+            color: #ffffff;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 1)) drop-shadow(0 0 16px rgba(255, 255, 255, 0.85));
+            transform: translateY(-1px) scale(1.06);
+        }
+
+        .section { display: none; padding: 15px; max-width: 800px; margin: 0 auto; }
+        .section.active { display: block; }
+        .section h2 {
+            color: #ffffff;
+            text-shadow: 0 2px 12px rgba(0, 15, 48, 0.4);
+            margin-bottom: 12px;
+            letter-spacing: 0.3px;
+        }
+
+        /* Liquid Transparent Inputs & Selects */
+        input, select {
+            width: 100%;
+            padding: 11px 15px;
+            margin-bottom: 12px;
+            border: var(--liquid-border);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.52);
+            border-radius: 18px;
+            outline: none;
+            font-size: 14px;
+            background: var(--liquid-bg);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            box-shadow: 0 6px 20px rgba(2, 12, 38, 0.18), inset 0 1.5px 2px rgba(255, 255, 255, 0.45);
+            color: #ffffff;
+            transition: all 0.25s ease;
+        }
+        input::placeholder { color: rgba(255, 255, 255, 0.72); }
+        input:focus, select:focus {
+            border-color: rgba(255, 255, 255, 0.88);
+            background: var(--liquid-bg-hover);
+            box-shadow: 0 0 18px rgba(186, 230, 253, 0.4), inset 0 1.5px 2px rgba(255, 255, 255, 0.75);
+        }
+
+        /* Liquid Glossy Buttons */
+        .btn-red, .btn-green, .btn-blue, .btn-gray {
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.36);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.65);
+            padding: 12px 16px;
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 12px 18px;
-            border-radius: 50px;
-            border: 1px solid rgba(255, 255, 255, 0.48);
-            background: rgba(34, 39, 48, 0.78);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            color: #ffffff;
+            justify-content: center;
+            gap: 7px;
+            transition: all 0.22s ease;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px) saturate(175%);
+            -webkit-backdrop-filter: blur(16px) saturate(175%);
+            box-shadow: 0 8px 22px rgba(2, 12, 38, 0.28), inset 0 1.5px 2px rgba(255, 255, 255, 0.55);
+        }
+        /* Top liquid reflection gloss on buttons */
+        .btn-red::before, .btn-green::before, .btn-blue::before, .btn-gray::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 8%; right: 8%;
+            height: 44%;
+            border-radius: 0 0 50% 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0));
+            pointer-events: none;
+        }
+        .btn-red:active, .btn-green:active, .btn-blue:active, .btn-gray:active {
+            transform: scale(0.97);
+        }
+
+        .btn-red { background: linear-gradient(135deg, rgba(255, 77, 109, 0.88), rgba(220, 38, 38, 0.84)); }
+        .btn-green { background: linear-gradient(135deg, rgba(46, 196, 182, 0.88), rgba(15, 157, 138, 0.84)); }
+        .btn-blue { background: linear-gradient(135deg, rgba(14, 165, 233, 0.85), rgba(2, 132, 199, 0.82)); }
+        .btn-gray { background: var(--liquid-bg); }
+
+        /* Add Sell = Liquid Gradient Red | Add Credit = Liquid Gradient Yellow */
+        .btn-add-sell {
+            background: linear-gradient(135deg, rgba(255, 88, 114, 0.92) 0%, rgba(230, 57, 70, 0.88) 52%, rgba(185, 28, 28, 0.9) 100%) !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 190, 200, 0.55);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.78);
+            box-shadow: 0 10px 26px rgba(230, 57, 70, 0.45),
+                        inset 0 2px 3px rgba(255, 255, 255, 0.68),
+                        inset 0 -3px 10px rgba(127, 29, 29, 0.35);
+            text-shadow: 0 1px 4px rgba(120, 0, 20, 0.35);
+        }
+        .btn-add-credit {
+            background: linear-gradient(135deg, rgba(254, 240, 138, 0.94) 0%, rgba(250, 204, 21, 0.9) 52%, rgba(234, 179, 8, 0.92) 100%) !important;
+            color: #1e293b !important;
+            border: 1px solid rgba(255, 250, 205, 0.7);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 10px 26px rgba(250, 204, 21, 0.4),
+                        inset 0 2px 3px rgba(255, 255, 255, 0.88),
+                        inset 0 -3px 10px rgba(161, 98, 7, 0.28);
+        }
+
+        /* Liquid Glass Tabs */
+        .tabs {
+            display: flex;
+            background: var(--liquid-bg);
+            backdrop-filter: blur(22px) saturate(185%);
+            -webkit-backdrop-filter: blur(22px) saturate(185%);
+            border: var(--liquid-border);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.58);
+            border-radius: 20px;
+            padding: 4px;
+            margin-bottom: 15px;
+            gap: 4px;
+            box-shadow: var(--liquid-shadow);
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 9px 10px;
             font-weight: 600;
             font-size: 13px;
             cursor: pointer;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), 0 0 12px rgba(255, 255, 255, 0.16);
-            transition: transform 0.18s ease;
-            width: auto;
+            border-radius: 15px;
+            border: 1px solid transparent;
+            color: rgba(255, 255, 255, 0.72);
+            transition: all 0.25s ease;
         }
-        #fabQuickAddProduct:active { transform: scale(0.92); }
+        .tab.active {
+            color: #ffffff;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.52);
+            box-shadow: 0 4px 14px rgba(255, 255, 255, 0.22), inset 0 1.5px 2px rgba(255, 255, 255, 0.75);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+        }
 
-        .card-opts { 
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
-            background: rgba(18, 21, 27, 0.88); 
-            display: flex; align-items: center; justify-content: space-evenly; 
-            opacity: 0; pointer-events: none; transition: opacity 0.2s ease; 
-            z-index: 10; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        /* Liquid Glass Card & Full Overlay Options Menu */
+        .card {
+            background: var(--liquid-bg);
+            backdrop-filter: blur(22px) saturate(185%);
+            -webkit-backdrop-filter: blur(22px) saturate(185%);
+            padding: 13px;
+            border-radius: 20px;
+            margin-bottom: 11px;
+            box-shadow: var(--liquid-shadow);
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            transition: all 0.24s ease;
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+            -webkit-touch-callout: none;
+            border: var(--liquid-border);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.62);
+            color: #ffffff;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 42%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+            pointer-events: none;
+        }
+        .card p[style*="color:gray"], .card p[style*="color: gray"],
+        #reports p[style*="color:gray"], #trashSec p[style*="color:gray"] {
+            color: rgba(255, 255, 255, 0.78) !important;
+        }
+        .card span[style*="color:red"], .card h4[style*="color:var(--primary-red)"] {
+            color: #ff99a8 !important;
+            text-shadow: 0 0 8px rgba(255, 77, 109, 0.35);
+        }
+        .card-img {
+            width: 50px; height: 50px; border-radius: 13px; object-fit: cover;
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 4px 12px rgba(0, 12, 36, 0.25);
+        }
+        .fallback-icon {
+            width: 50px; height: 50px; border-radius: 13px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06));
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55);
+            color: rgba(255, 255, 255, 0.92);
+            display: flex; align-items: center; justify-content: center; font-size: 22px;
+        }
+        .card-content { flex: 1; pointer-events: none; position: relative; z-index: 1; }
+        .card-content h4 { text-shadow: 0 1px 6px rgba(0, 15, 45, 0.25); }
+        .badge {
+            padding: 3px 9px; border-radius: 14px; font-size: 10px; font-weight: 700; color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+        }
+        .bg-paid { background: rgba(46, 196, 182, 0.85); }
+        .bg-credit { background: rgba(255, 77, 109, 0.88); }
+
+        /* Liquid Card Overlay */
+        .card-opts {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(8, 30, 74, 0.72), rgba(16, 56, 128, 0.68));
+            display: flex; align-items: center; justify-content: space-evenly;
+            opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+            z-index: 10;
+            backdrop-filter: blur(14px) saturate(180%);
+            -webkit-backdrop-filter: blur(14px) saturate(180%);
         }
         .card-opts.show { opacity: 1; pointer-events: auto; }
-        .opt-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.42); background: rgba(255,255,255,0.14); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.16s ease; }
+        .opt-btn {
+            width: 42px; height: 42px; border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.75);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(235, 246, 255, 0.86));
+            box-shadow: 0 6px 16px rgba(0, 10, 35, 0.35), inset 0 2px 2px rgba(255, 255, 255, 0.9);
+            font-size: 16px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: 0.2s;
+        }
         .opt-btn:active { transform: scale(0.88); }
 
-        .selected-card { background: rgba(255, 255, 255, 0.2) !important; border-color: rgba(255, 255, 255, 0.72) !important; transform: scale(0.985); }
-        #selectionBar { 
-            position: fixed; top: var(--status-bar-height); left: 0; width: 100%; 
-            background: rgba(30, 34, 42, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(255,255,255,0.35);
-            color: white; display: flex; justify-content: space-between; align-items: center; 
-            padding: 12px 20px; z-index: 99999; transform: translateY(-100%); 
-            transition: transform 0.26s ease; box-shadow: 0 6px 20px rgba(0,0,0,0.4); 
+        /* Selection Mode */
+        .selected-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.12)) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+            box-shadow: 0 0 22px rgba(255, 255, 255, 0.45), inset 0 1.5px 3px rgba(255, 255, 255, 0.85) !important;
+            transform: scale(0.985);
+        }
+        #selectionBar {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: linear-gradient(135deg, rgba(255, 77, 109, 0.82), rgba(185, 28, 28, 0.82));
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+            color: white; display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px; z-index: 10000;
+            transform: translateY(-100%); transition: transform 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
         }
         #selectionBar.show { transform: translateY(0); }
-        #selectionBar button { background: none; border: none; color: white; font-size: 18px; margin-left: 20px; cursor: pointer; }
+        #selectionBar button { background: none; border: none; color: white; font-size: 20px; margin-left: 20px; cursor: pointer; }
 
-        /* BARCODE SCANNER */
-        #customScannerModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 100001; justify-content: center; align-items: center; flex-direction: column; padding: 15px; }
-        .scanner-container { position: relative; width: 100%; max-width: 360px; border-radius: 16px; overflow: hidden; background: #000; border: 2px solid rgba(255, 255, 255, 0.55); }
-        #reader { width: 100%; }
-        .scan-laser { width: 100%; height: 2px; background: #ffffff; position: absolute; top: 0; left: 0; box-shadow: 0 0 12px 2px #ffffff; animation: scan-anim 1.5s infinite linear alternate; z-index: 10; pointer-events: none; }
-        @keyframes scan-anim { 0% { top: 15%; } 100% { top: 85%; } }
-        .scanner-controls { display: flex; gap: 10px; margin-top: 15px; width: 100%; max-width: 360px; }
-        .scan-btn { flex: 1; padding: 12px; border: 1px solid rgba(255,255,255,0.35); border-radius: 11px; font-weight: 600; cursor: pointer; font-size: 14px; }
-
-        /* NATIVE CAMERA MODAL FOR PHOTOS */
-        #photoCameraModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 100005; flex-direction: column; justify-content: center; align-items: center; }
-        #photoVideo { width: 100%; height: 80%; object-fit: cover; background: #111; }
-        .photo-controls { display: flex; justify-content: space-around; align-items: center; height: 20%; width: 100%; background: #000; padding: 10px; }
-
-        /* Clear Glass Modals (printArea stays pure white for crisp PDF) */
-        #invoiceModal, #creditPayModal { 
-            display: none; position: fixed; top: var(--status-bar-height); left: 0; width: 100%; 
-            height: calc(100% - var(--status-bar-height)); 
-            background: rgba(18, 21, 27, 0.96);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            z-index: 5000; overflow-y: auto; 
-            animation: sectionFadeIn 0.2s ease;
+        /* Liquid Glass Boxes inside Add Sell & Cart (without touching JS) */
+        #addSell > div[style*="background:#fff"],
+        #cartList > div {
+            background: var(--liquid-bg) !important;
+            backdrop-filter: blur(22px) saturate(185%);
+            -webkit-backdrop-filter: blur(22px) saturate(185%);
+            border: var(--liquid-border) !important;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.6) !important;
+            border-radius: 20px !important;
+            box-shadow: var(--liquid-shadow) !important;
+            color: #ffffff !important;
         }
-        #creditPayModal h2, #creditPayModal label { color: #ffffff; }
-        .top-bar { 
-            background: rgba(28, 32, 40, 0.85); 
-            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 12px 15px; display: flex; align-items: center; 
-            position: sticky; top: 0; z-index: 5001; 
+        #cartList span[style*="color:gray"] { color: rgba(255, 255, 255, 0.82) !important; }
+        #cartList div[style*="color:var(--primary-red)"] { color: #ff99a8 !important; }
+
+        /* Custom Invoice Summary */
+        .amount-summary {
+            background: var(--liquid-bg);
+            backdrop-filter: blur(22px) saturate(185%);
+            -webkit-backdrop-filter: blur(22px) saturate(185%);
+            padding: 15px; border-radius: 20px; margin-top: 15px;
+            border: var(--liquid-border);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.6);
+            box-shadow: var(--liquid-shadow);
         }
-        .top-bar button { background: none; border: none; font-size: 16px; font-weight: 600; color: #ffffff; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .amount-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+        .amount-row.total { font-size: 16px; font-weight: 700; color: #ff99a8; border-top: 1px dashed rgba(255,255,255,0.35); padding-top: 8px; }
+
+        /* General Modals */
+        #invoiceModal, #creditPayModal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 20%, #2563eb 0%, transparent 45%),
+                        radial-gradient(circle at 80% 80%, #0ea5e9 0%, transparent 45%),
+                        linear-gradient(145deg, #041029 0%, #0a2558 50%, #113e8a 100%);
+            z-index: 5000; overflow-y: auto;
+        }
+        .top-bar {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(22px) saturate(185%);
+            -webkit-backdrop-filter: blur(22px) saturate(185%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 12px 15px; display: flex; align-items: center;
+            box-shadow: 0 4px 18px rgba(0, 10, 35, 0.25);
+            position: sticky; top: 0; z-index: 5001;
+        }
+        .top-bar button { background: none; border: none; font-size: 16px; font-weight: 600; color: #ffffff; display: flex; gap: 8px; cursor: pointer; }
         
-        #printArea { padding: 20px; max-width: 600px; margin: 14px auto 0; background: #fff; color: #1b263b; position: relative; overflow: hidden; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.42); }
+        /* Keep Print/PDF Area Clean White */
+        #printArea {
+            padding: 20px; max-width: 600px; margin: 15px auto 0;
+            background: #fff; color: #2b2d42;
+            border-radius: 16px;
+            box-shadow: 0 14px 36px rgba(0, 10, 35, 0.38);
+            position: relative; overflow: hidden;
+        }
         .watermark { position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 60px; font-weight: 800; opacity: 0.1; letter-spacing: 5px; border: 5px solid; padding: 10px 20px; border-radius: 10px; pointer-events: none; }
         .wm-paid { color: #2a9d8f; border-color: #2a9d8f; } .wm-credit { color: #e63946; border-color: #e63946; }
-        .invoice-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; color: #1b263b; }
+        .invoice-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; color: #2b2d42; }
         .invoice-table th, .invoice-table td { padding: 8px 5px; border-bottom: 1px solid #eee; text-align: left; }
         .invoice-table th { background: #f8f9fa; font-weight: 600; }
         
-        .suggestions-box { 
-            position: absolute; left: 0; width: 100%; 
-            background: rgba(24, 28, 35, 0.96); 
-            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.36); 
-            border-radius: 12px; max-height: 220px; overflow-y: auto; z-index: 3000; display: none; 
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); 
+        /* Liquid Suggestions Dropdown */
+        .suggestions-box {
+            position: absolute; top: 50px; left: 0; width: 100%;
+            background: linear-gradient(145deg, rgba(14, 42, 92, 0.88), rgba(9, 28, 66, 0.92));
+            backdrop-filter: blur(24px) saturate(190%);
+            -webkit-backdrop-filter: blur(24px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.62);
+            border-radius: 18px; max-height: 210px; overflow-y: auto;
+            z-index: 1000; display: none;
+            box-shadow: 0 14px 32px rgba(0, 10, 35, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+            color: #ffffff;
         }
-        .suggestion-item { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; color: #ffffff; }
-        .suggestion-item:last-child { border-bottom: none; }
-        .suggestion-item:hover, .suggestion-item:active { background: rgba(255, 255, 255, 0.14); }
-        
-        #syncIndicator { 
-            position: fixed; top: 50px; right: 12px; 
-            background: rgba(22, 26, 33, 0.9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255,255,255,0.34);
-            color: #fff; padding: 7px 14px; border-radius: 20px; font-size: 11px; z-index: 9999; display: none; 
-            box-shadow: 0 4px 14px rgba(0,0,0,0.4); font-weight: 500; 
-        }
-        #cloudStatusText {
-            background: var(--crystal-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 8px 16px;
-            border-radius: 20px;
-            display: inline-block;
-        }
+        .suggestion-item { padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); display: flex; align-items: center; gap: 10px; cursor: pointer; transition: 0.18s; }
+        .suggestion-item:hover { background: rgba(255, 255, 255, 0.14); }
 
-        /* --- PHONEPE STYLE SUCCESS OVERLAY --- */
-        #successOverlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(18, 22, 28, 0.96);
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            z-index: 999999;
-            display: none; flex-direction: column; align-items: center; justify-content: center;
-            color: white; text-align: center;
-            opacity: 0; transition: opacity 0.28s ease;
-        }
-        .check-circle {
-            width: 100px; height: 100px; border-radius: 50%; background: rgba(255, 255, 255, 0.94);
-            display: flex; align-items: center; justify-content: center; 
-            margin-bottom: 25px; 
-            box-shadow: 0 0 22px rgba(255, 255, 255, 0.35);
-            animation: pulse-ring 1.5s infinite;
-        }
-        .check-circle i {
-            color: #1e222a; font-size: 50px;
-            transform: scale(0);
-            animation: popScale 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.1s forwards;
-        }
-        @keyframes pulse-ring {
-            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); }
-            70% { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
-        }
-        @keyframes popScale {
-            0% { transform: scale(0); }
-            100% { transform: scale(1); }
-        }
-        @keyframes slideUpFade {
-            0% { transform: translateY(20px); opacity: 0; }
-            100% { transform: translateY(0); opacity: 1; }
-        }
-        #successText { font-size: 24px; font-weight: 700; margin-bottom: 30px; opacity: 0; animation: slideUpFade 0.45s ease 0.15s forwards; }
-        #successActions { display: flex; justify-content: center; width: 100%; max-width: 250px; padding: 0 20px; opacity: 0; animation: slideUpFade 0.45s ease 0.25s forwards; }
-        
-        .success-btn { width: 100%; padding: 14px; border-radius: 30px; font-weight: bold; font-size: 16px; cursor: pointer; border: 2px solid white; transition: 0.2s; }
-        .success-btn-solid { background: rgba(255, 255, 255, 0.92); color: #1e222a; }
-        .success-btn-solid:active { transform: scale(0.95); }
-        
-        #successCloseBtn { position: absolute; top: 30px; right: 25px; background: none; border: none; color: white; font-size: 32px; cursor: pointer; display: none; opacity: 0.8; transition: 0.2s; }
-        #successCloseBtn:active { transform: scale(0.8); }
-
-        @media print {
-            body * { visibility: hidden; }
-            #printArea, #printArea * { visibility: visible; }
-            #printArea { position: absolute; left: 0; top: 0; width: 100%; margin: 0; border-radius: 0; box-shadow: none; }
+        #syncIndicator {
+            position: fixed; top: 12px; right: 12px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 6px 18px rgba(0, 10, 35, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+            color: #fff; padding: 6px 13px; border-radius: 22px; font-size: 11px; z-index: 9999; display: none;
         }
     </style>
 </head>
 <body onclick="closeAllOptions(event)">
 
-    <!-- PhonePe Style Full Screen Success Overlay -->
-    <div id="successOverlay" onclick="handleSuccessOverlayTap()">
-        <button id="successCloseBtn" onclick="stopProp(event); closeSuccessOverlay()"><i class="fas fa-times"></i></button>
-        <div class="check-circle"><i class="fas fa-check"></i></div>
-        <h2 id="successText">Success!</h2>
-        <div id="successActions" onclick="stopProp(event)">
-            <button class="success-btn success-btn-solid" onclick="viewFromSuccess()">View Invoice</button>
-        </div>
-    </div>
-
-    <!-- Status Bar Spacer -->
-    <div id="statusBarSpacer">Dp frz</div>
-
+    <!-- Selection Bar -->
     <div id="selectionBar">
         <div><i class="fas fa-check-circle"></i> <span id="selectionCount">0 Selected</span></div>
         <div id="selectionActions"></div>
     </div>
 
-    <div id="syncIndicator"><i class="fas fa-sync fa-spin"></i> Connecting Firebase...</div>
+    <div id="syncIndicator"><i class="fas fa-sync fa-spin"></i> Syncing...</div>
 
     <!-- HOME SECTION -->
     <div id="home" class="section active">
         <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-            <button class="btn-red" style="flex:1;" onclick="openNewSale()"><i class="fas fa-plus"></i> Add Sell</button>
-            <button class="btn-blue" style="flex:1;" onclick="openAddCreditDirect()"><i class="fas fa-hand-holding-usd"></i> Add Credit</button>
+            <button class="btn-red btn-add-sell" style="flex:1;" onclick="openNewSale()"><i class="fas fa-plus"></i> Add Sell</button>
+            <button class="btn-blue btn-add-credit" style="flex:1;" onclick="openAddCreditDirect()"><i class="fas fa-hand-holding-usd"></i> Add Credit</button>
         </div>
         <input type="text" id="searchHistory" placeholder="Search by Name, Date, or Inv No..." oninput="renderHistory()">
-        
-        <!-- Invoice Counter Display -->
-        <div style="font-size:12px; font-weight:600; color:gray; margin-bottom:8px; padding:0 5px;">
-            Total Invoices: <span id="invoiceCountDisplay">0</span>
-        </div>
-
         <div class="tabs">
             <div class="tab active" onclick="switchTab('all')" id="tab-all">All</div>
             <div class="tab" onclick="switchTab('paid')" id="tab-paid">Paid</div>
@@ -492,61 +474,41 @@
         <div id="historyList"></div>
     </div>
 
-    <!-- ADD SELL/CREDIT SECTION -->
+    <!-- ADD SELL SECTION -->
     <div id="addSell" class="section">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
             <h2 id="sellTitle">New Sale</h2>
             <button class="btn-gray" style="width: auto; padding: 7px 14px;" onclick="showSection('home')">Back</button>
         </div>
-        <div class="glass-panel cust-search-panel" style="padding:12px; margin-bottom:15px; border-left:3px solid rgba(255,255,255,0.65) !important;">
-            <div style="position:relative; z-index:70;">
-                <input type="text" id="custName" placeholder="Customer Name" style="margin-bottom:8px;" oninput="showCustomerSuggestions(this.value)" autocomplete="off">
-                <div id="custSuggestions" class="suggestions-box" style="top: 46px; z-index: 3500;"></div>
-            </div>
+        <div style="background:#fff; padding:12px; border-radius:18px; margin-bottom:15px; border-left:3px solid var(--green-paid);">
+            <input type="text" id="custName" placeholder="Customer Name" style="margin-bottom:8px;">
             <input type="tel" id="custPhone" placeholder="Phone Number (Optional)" style="margin-bottom:0;">
         </div>
-        
-        <div style="display:flex; gap:8px;" id="searchProductGroup">
-            <input type="text" id="searchProduct" placeholder="Search product..." oninput="showProductSuggestions(this.value)" style="flex:1;" autocomplete="off">
-            <button class="btn-red" style="width:45px; height:44px; padding:0;" onclick="openScanner('sell')"><i class="fas fa-barcode"></i></button>
-            <button class="btn-gray" id="btnDirectEntry" style="width:45px; height:44px; padding:0; display:none;" onclick="addDirectAmountItem()" title="Direct Amount Entry"><i class="fas fa-keyboard"></i></button>
-            <div id="suggestions" class="suggestions-box" style="top:46px; z-index:2000;"></div>
+        <div style="display:flex; gap:8px; position:relative;" id="searchProductGroup">
+            <input type="text" id="searchProduct" placeholder="Search product..." oninput="showSuggestions(this.value)">
+            <button class="btn-red" style="width:52px; height:44px; padding:0;" onclick="openScanner('sell')"><i class="fas fa-camera"></i></button>
+            <div id="suggestions" class="suggestions-box"></div>
         </div>
         <div id="cartList" style="min-height: 100px;"></div>
         
-        <!-- SAVED UPI ID WITH EDIT BUTTON -->
-        <div style="display:flex; gap:8px; align-items:center; margin-top:10px; margin-bottom:12px;">
-            <input type="text" id="upiId" placeholder="UPI ID (Optional for QR Code)" style="margin-bottom:0; flex:1;" onkeydown="if(event.key==='Enter') toggleUpiEdit()">
-            <button class="btn-gray" id="btnEditUpi" style="width:46px; height:44px; padding:0; flex-shrink:0;" onclick="toggleUpiEdit()" title="Save / Edit UPI ID"><i class="fas fa-check"></i></button>
-        </div>
+        <input type="text" id="upiId" placeholder="UPI ID (Optional for QR Code)" style="margin-top: 10px;">
         
-        <div class="glass-panel" style="padding:15px; margin-top:5px;">
+        <div style="background:#fff; padding:15px; border-radius:18px; margin-top:5px; border:1px solid var(--border-color);">
             <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:14px;"><span>Sub Total:</span> <span>₹<span id="cartTotal">0.00</span></span></div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0; font-size:14px;">
                 <span style="font-weight:600;">Received Amount:</span>
-                <input type="number" id="receivedAmt" placeholder="0" style="width:105px; margin:0; text-align:right;" oninput="calculateDue()">
+                <input type="number" id="receivedAmt" placeholder="0" style="width:105px; margin:0; text-align:right; padding:8px 10px;" oninput="calculateDue()">
             </div>
-            <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:700; color:var(--primary-red); border-top:1px dashed rgba(255,255,255,0.22); padding-top:8px;"><span>Due Amount:</span> <span>₹<span id="dueAmt">0.00</span></span></div>
+            <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:700; color:#ff99a8; border-top:1px dashed rgba(255,255,255,0.35); padding-top:8px;"><span>Due Amount:</span> <span>₹<span id="dueAmt">0.00</span></span></div>
         </div>
-        <button class="btn-red" style="margin-top:15px; margin-bottom:55px;" onclick="generateInvoice(false)">Preview & Generate Invoice</button>
-
-        <!-- FLOATING QUICK-ADD PRODUCT BUTTON -->
-        <button id="fabQuickAddProduct" onclick="openAddProductMode(true)" title="Quick Add Missing Product">
-            <i class="fas fa-plus-circle" style="font-size:16px;"></i> <span>Add Product</span>
-        </button>
+        <button class="btn-red" style="margin-top:15px;" onclick="generateInvoice(false)">Preview & Generate Invoice</button>
     </div>
 
     <!-- PRODUCTS SECTION -->
     <div id="products" class="section">
         <h2>Products Directory</h2>
-        <input type="text" id="searchDirProduct" placeholder="Search product..." oninput="onProductSearchInput()">
-        
-        <!-- Product Counter Display -->
-        <div style="font-size:12px; font-weight:600; color:gray; margin-bottom:8px; padding:0 5px;">
-            Total Products: <span id="productCountDisplay">0</span>
-        </div>
-
-        <button class="btn-red" style="margin-bottom: 15px;" onclick="openAddProductMode(false)"><i class="fas fa-plus"></i> Add Product</button>
+        <input type="text" id="searchDirProduct" placeholder="Search product..." oninput="renderProducts()">
+        <button class="btn-red" style="margin-bottom: 15px;" onclick="openAddProductMode()"><i class="fas fa-plus"></i> Add Product</button>
         <div id="productList"></div>
     </div>
 
@@ -554,98 +516,34 @@
     <div id="addProductModal" class="section">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
             <h2 id="productModalTitle">Add Product</h2>
-            <button class="btn-gray" style="width: auto; padding: 7px 14px;" onclick="closeAddProductModal()">Back</button>
+            <button class="btn-gray" style="width: auto; padding: 7px 14px;" onclick="showSection('products')">Back</button>
         </div>
         <input type="hidden" id="editIndex" value="-1">
-        
-        <div class="glass-panel" style="text-align: center; padding: 14px; margin-bottom: 15px;">
-            <div class="fallback-icon" id="pImgFallback" style="width:75px; height:100px; margin:0 auto 10px; font-size:40px;"><i class="fas fa-box-open"></i></div>
-            <img id="pImgPreview" src="" style="width:75px; height:100px; object-fit:cover; border-radius:10px; border:2px solid rgba(255,255,255,0.65); margin:0 auto 10px; display:none;">
-            
-            <input type="file" id="pImageInputGallery" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
-            
-            <div style="display:flex; gap:10px; justify-content:center;">
-                <button class="btn-blue" style="width:auto; padding:8px 14px;" onclick="openPhotoCamera()"><i class="fas fa-camera"></i> Camera</button>
-                <button class="btn-gray" style="width:auto; padding:8px 14px;" onclick="document.getElementById('pImageInputGallery').click()"><i class="fas fa-image"></i> Gallery</button>
-            </div>
+        <div style="text-align: center; margin-bottom: 15px;">
+            <div class="fallback-icon" id="pImgFallback" style="width:100px; height:100px; margin:0 auto 8px; font-size:40px; border-radius:22px;"><i class="fas fa-box-open"></i></div>
+            <img id="pImgPreview" src="" style="width:100px; height:100px; object-fit:cover; border-radius:22px; border:1.5px solid rgba(255,255,255,0.45); margin:0 auto 8px; display:none;">
+            <input type="file" id="pImageInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+            <div><button class="btn-blue" style="width:auto; padding:7px 14px;" onclick="document.getElementById('pImageInput').click()"><i class="fas fa-image"></i> Add Photo</button></div>
         </div>
-
         <div style="display:flex; gap:8px;">
             <input type="text" id="pBarcode" placeholder="Barcode">
-            <button class="btn-gray" style="width: 50px; height: 44px; padding: 0;" onclick="openScanner('product')"><i class="fas fa-barcode"></i></button>
+            <button class="btn-gray" style="width: 52px; height: 44px; padding: 0;" onclick="openScanner('product')"><i class="fas fa-camera"></i></button>
         </div>
         <input type="text" id="pName" placeholder="Product Name">
         <input type="number" id="pPrice" placeholder="Price (₹)">
         <button class="btn-red" onclick="saveProduct()">Save Product</button>
     </div>
 
-    <!-- REPORTS & OTHER OPTIONS SECTION -->
+    <!-- REPORTS & TRASH SECTION -->
     <div id="reports" class="section">
-        <h2>Business Dashboard</h2>
-        <div class="card" style="display:block; pointer-events:none; margin-bottom: 15px; padding: 16px;">
-            <p style="margin-bottom:6px;">Total Sales: <strong style="color:#ffffff; font-size:18px;">₹<span id="repTotalSales">0.00</span></strong></p>
-            <p style="margin-bottom:6px;">Total Received: <strong style="color:var(--green-paid);">₹<span id="repReceived">0.00</span></strong></p>
-            <p>Total Pending Credit: <strong style="color:var(--orange-credit);">₹<span id="repDue">0.00</span></strong></p>
+        <h2>Business Reports</h2>
+        <div class="card" style="display:block; pointer-events:none;">
+            <p>Total Sales: <strong style="color:#ff99a8; font-size:18px;">₹<span id="repTotalSales">0.00</span></strong></p>
+            <p>Total Received: <strong style="color:#5eead4;">₹<span id="repReceived">0.00</span></strong></p>
+            <p>Total Pending Credit: <strong style="color:#fde047;">₹<span id="repDue">0.00</span></strong></p>
         </div>
-        
-        <div style="display:flex; gap:10px; margin-top:10px;">
-            <button class="btn-green" style="flex:1;" onclick="showSection('customersSec')"><i class="fas fa-users"></i> Customers</button>
-            <button class="btn-gray" style="flex:1;" onclick="showSection('trashSec')"><i class="fas fa-trash-alt"></i> Trash Bin</button>
-        </div>
-        <div style="display:flex; gap:10px; margin-top:10px;">
-            <button class="btn-blue" style="width: 100%;" onclick="forceSyncPull()"><i class="fas fa-sync"></i> Refresh Cloud Data</button>
-        </div>
-        
-        <!-- CLOUD STATUS UI -->
-        <div style="text-align:center; margin-top:16px;">
-            <p id="cloudStatusText" style="font-size:12px; color:#4ade80; font-weight:600;"><i class="fas fa-circle" style="font-size:8px;"></i> Checking Firebase...</p>
-        </div>
-    </div>
-
-    <!-- CUSTOMERS LIST SECTION -->
-    <div id="customersSec" class="section">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-            <h2>Customer List</h2>
-            <button class="btn-gray" style="width: auto; padding: 7px 14px;" onclick="showSection('reports')">Back</button>
-        </div>
-        <button class="btn-red" style="margin-bottom: 15px;" onclick="openAddCustomerModal()"><i class="fas fa-user-plus"></i> Add New Customer</button>
-        <p style="font-size:11px; margin-bottom:10px;">Sorted by latest transaction. Long press to Edit/Delete.</p>
-        <input type="text" id="searchCustomer" placeholder="Search by Name or Phone..." oninput="renderCustomers()">
-        
-        <!-- Customer Counter Display -->
-        <div style="font-size:12px; font-weight:600; color:gray; margin-bottom:8px; padding:0 5px;">
-            Total Customers: <span id="customerCountDisplay">0</span>
-        </div>
-
-        <div id="customerList"></div>
-    </div>
-
-    <!-- ADD/EDIT CUSTOMER MODAL -->
-    <div id="addCustomerModal" class="section">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-            <h2 id="customerModalTitle">Add Customer</h2>
-            <button class="btn-gray" style="width: auto; padding: 7px 14px;" onclick="showSection('customersSec')">Back</button>
-        </div>
-        <input type="hidden" id="editCustIndex" value="-1">
-        <input type="text" id="cNameInput" placeholder="Customer Name">
-        <input type="tel" id="cPhoneInput" placeholder="Phone Number (Optional)">
-        <button class="btn-red" style="margin-top:10px;" onclick="saveCustomer()">Save Customer</button>
-    </div>
-
-    <!-- CUSTOMER DETAILS SECTION -->
-    <div id="customerDetailsSec" class="section">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-            <h2>Customer Profile</h2>
-            <button class="btn-gray" style="width: auto; padding: 7px 14px;" onclick="showSection('customersSec')">Back</button>
-        </div>
-        <div class="card" style="display:block; border-left:3px solid rgba(255,255,255,0.75); pointer-events:none; margin-bottom: 15px;">
-            <h3 id="cdName" style="margin-bottom:5px; color:#ffffff;"></h3>
-            <p style="font-size:12px; color:rgba(255,255,255,0.72); margin-bottom:10px;">Phone: <span id="cdPhone"></span></p>
-            <p style="font-size:14px; font-weight:600;">Total Sales Amount: <span style="color:var(--green-paid);">₹<span id="cdTotalSales">0.00</span></span></p>
-        </div>
-        <h3>Invoice History</h3>
-        <p style="font-size:11px; margin-bottom:10px;">Showing newest to oldest. Long press to Edit/Delete.</p>
-        <div id="cdHistoryList"></div>
+        <button class="btn-gray" style="margin: 15px 0;" onclick="showSection('trashSec')"><i class="fas fa-trash-alt"></i> View Trash Bin</button>
+        <p style="font-size:11px; color:gray; margin-top:20px; text-align:center;">Your data is automatically synced via MQTT in real-time.</p>
     </div>
 
     <!-- TRASH BIN SECTION -->
@@ -654,7 +552,7 @@
             <h2>Trash Bin</h2>
             <button class="btn-gray" style="width: auto; padding: 7px 14px;" onclick="showSection('reports')">Back</button>
         </div>
-        <p style="font-size:11px; margin-bottom:10px;">Long press items to Restore or Permanently Delete.</p>
+        <p style="font-size:11px; color:gray; margin-bottom:10px;">Long press items to Restore or Permanently Delete.</p>
         <input type="text" id="searchTrash" placeholder="Search by Name, Date, or Inv No..." oninput="renderTrash()">
         <div id="trashList"></div>
     </div>
@@ -662,7 +560,7 @@
     <!-- INVOICE MODAL -->
     <div id="invoiceModal">
         <div class="top-bar"><button onclick="closeInvoiceUI()"><i class="fas fa-arrow-left"></i> Back</button></div>
-        <div id="printArea" style="background:#ffffff !important; color:#1b263b !important;">
+        <div id="printArea">
             <div id="invWatermark" class="watermark">PAID</div>
             <div style="text-align: center; border-bottom: 2px solid #222; padding-bottom: 10px; margin-bottom:15px;">
                 <h1 style="font-size: 22px; text-transform: uppercase;">Bholanath Store</h1>
@@ -672,14 +570,12 @@
                 <div><strong>To:</strong> <span id="invCustName"></span><br><span id="invCustPhone"></span></div>
                 <div style="text-align: right;"><strong>Date:</strong> <span id="invDate"></span><br><strong>Inv:</strong> <span id="invNo"></span></div>
             </div>
-            
             <table class="invoice-table">
                 <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
                 <tbody id="invoiceTableBody"></tbody>
             </table>
-            
             <div style="margin-top: 15px; border-top: 1px solid #ccc; padding-top: 10px; font-size:13px;">
-                <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Sub Total:</span> <strong>₹<span id="invTotal">0.00</span></strong></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Total Amount:</span> <strong>₹<span id="invTotal">0.00</span></strong></div>
                 <div style="display:flex; justify-content:space-between; margin-bottom:5px; color:#2a9d8f;"><span>Received:</span> <strong>₹<span id="invReceived">0.00</span></strong></div>
                 <div style="display:flex; justify-content:space-between; font-size:15px; color:#e63946;"><span>Due (Credit):</span> <strong>₹<span id="invDue">0.00</span></strong></div>
             </div>
@@ -688,53 +584,25 @@
                 <div id="qrcode" style="display:flex; justify-content:center;"></div>
             </div>
         </div>
-        
-        <div style="padding: 20px; display:flex; flex-direction:column; gap:10px; max-width:600px; margin:0 auto;">
-            <button class="btn-gray" id="btnToggleChecklist" onclick="toggleChecklistMode()"><i class="fas fa-tasks"></i> Modify Items (Checklist)</button>
-            <button class="btn-red" id="btnSaveChecklist" style="display:none;" onclick="saveChecklistChanges()"><i class="fas fa-save"></i> Save Changes</button>
-            
-            <button class="btn-green" id="btnWaShare" onclick="shareOnWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp Share</button>
-            <button class="btn-blue" id="btnPdfDownload" onclick="downloadInvoicePDF()"><i class="fas fa-file-pdf"></i> Download PDF (Cloud Hack)</button>
+        <div style="padding: 20px; display:flex; flex-direction:column; gap:10px;">
+            <button class="btn-green" onclick="shareOnWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp Share</button>
+            <button class="btn-blue" onclick="downloadPDF()"><i class="fas fa-file-pdf"></i> Download PDF</button>
             <button class="btn-red" id="saveInvoiceBtn" onclick="saveAndCloseInvoice()"><i class="fas fa-check-circle"></i> Save & Done</button>
-        </div>
-    </div>
-
-    <!-- FAST SCANNER MODAL (FOR BARCODES) -->
-    <div id="customScannerModal">
-        <div class="scanner-container">
-            <div id="reader"></div>
-            <div class="scan-laser"></div>
-        </div>
-        <div class="scanner-controls">
-            <button class="scan-btn" style="background:rgba(255,255,255,0.22); color:#fff;" onclick="toggleFlashlight()"><i class="fas fa-bolt"></i> Flash</button>
-            <button class="scan-btn" style="background:rgba(255,255,255,0.18); color:#fff;" onclick="flipCamera()"><i class="fas fa-sync"></i> Flip</button>
-            <button class="scan-btn" style="background:rgba(255,255,255,0.12); color:#fff;" onclick="closeScanner()"><i class="fas fa-times"></i> Close</button>
-        </div>
-    </div>
-
-    <!-- IN-APP CAMERA MODAL (FOR TAKING 3:4 PHOTOS) -->
-    <div id="photoCameraModal">
-        <video id="photoVideo" muted autoplay playsinline></video>
-        <div class="photo-controls">
-            <button onclick="togglePhotoFlashlight()" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.45); padding:12px 18px; border-radius:8px; font-size:18px;"><i class="fas fa-bolt"></i></button>
-            <button onclick="flipPhotoCamera()" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.45); padding:12px 18px; border-radius:8px; font-size:18px;"><i class="fas fa-sync"></i></button>
-            <button onclick="capturePhoto()" style="width:70px; height:70px; border-radius:50%; background:rgba(255,255,255,0.88); border:4px solid #fff; cursor:pointer;"></button>
-            <button onclick="closePhotoCamera()" style="background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.4); padding:12px 18px; border-radius:8px; font-size:18px;"><i class="fas fa-times"></i></button>
         </div>
     </div>
 
     <!-- CREDIT EDIT MODAL -->
     <div id="creditPayModal">
         <div class="top-bar"><button onclick="document.getElementById('creditPayModal').style.display='none'"><i class="fas fa-arrow-left"></i> Back</button></div>
-        <div style="padding:20px; max-width:600px; margin:0 auto;">
-            <h2 style="margin-bottom:12px;">Receive Credit Payment</h2>
-            <div class="card" style="display:block; pointer-events:none; padding:16px;">
-                <p style="margin-bottom:6px;">Customer: <strong id="cpName"></strong></p>
-                <p style="margin-bottom:6px;">Invoice Total: <strong>₹<span id="cpTotal"></span></strong></p>
-                <p style="margin-bottom:6px;">Already Received: <strong>₹<span id="cpAlreadyRec"></span></strong></p>
-                <p>Current Due: <strong style="color:var(--primary-red);">₹<span id="cpDue"></span></strong></p>
+        <div style="padding:20px;">
+            <h2>Receive Credit Payment</h2>
+            <div class="card" style="display:block; pointer-events:none;">
+                <p>Customer: <strong id="cpName"></strong></p>
+                <p>Invoice Total: <strong>₹<span id="cpTotal"></span></strong></p>
+                <p>Already Received: <strong>₹<span id="cpAlreadyRec"></span></strong></p>
+                <p>Current Due: <strong style="color:#ff99a8;">₹<span id="cpDue"></span></strong></p>
             </div>
-            <label style="font-weight:600; margin-top:15px; margin-bottom:8px; display:block;">Enter New Payment Received:</label>
+            <label style="font-weight:600; margin-top:15px; margin-bottom:6px; display:block;">Enter New Payment Received:</label>
             <input type="number" id="cpNewPay" placeholder="0">
             <button class="btn-green" onclick="submitCreditPayment()">Update Payment</button>
         </div>
@@ -748,890 +616,69 @@
     </div>
 
     <script>
-        // --- DATA INITIALIZATION ---
+        // Data & States
         let products = JSON.parse(localStorage.getItem('bs_products')) || [];
         let salesHistory = JSON.parse(localStorage.getItem('bs_sales')) || [];
         let trashHistory = JSON.parse(localStorage.getItem('bs_trash')) || [];
-        let customers = JSON.parse(localStorage.getItem('bs_customers')) || []; 
-        let lastSyncTime = parseInt(localStorage.getItem('bs_last_sync')) || 0;
-        let lastProductsSyncTime = parseInt(localStorage.getItem('bs_products_sync')) || 0;
-        let savedUpiId = localStorage.getItem('bs_saved_upi') || '';
-        let isUpiEditing = false;
-        
         let cart = []; 
         let totalAmount = 0;
         let currentTab = 'all';
         let currentInvoiceData = null;
         let activeCreditEditIndex = -1;
         let activeEditInvoiceIndex = -1; 
-        let editingFinalPriceIndex = -1;
         let base64ImageString = ""; 
-        let currentCustomerDetailIndex = -1;
-        let isChecklistMode = false; 
-        let returnToAddSell = false; // Flag for Quick-Add Product from Add Sell
 
+        // Selection & Long Press Engine
         let activeSelectMode = null; 
         let selectedIndexes = new Set();
         let pressTimer = null;
         let isPressing = false;
         let activeOptionsId = null; 
-        let successAutoTimer = null; 
 
-        // --- HELPER: ITEM FINAL TOTAL (RESPECTS MANUAL OVERRIDE) ---
-        function getItemTotal(item) {
-            if (item && item.customTotal !== undefined && item.customTotal !== null && !isNaN(item.customTotal)) {
-                return Number(item.customTotal);
-            }
-            return (Number(item.cartPrice) || 0) * (Number(item.qty) || 0);
-        }
+        // MQTT Sync
+        const mqttTopic = 'bholanath_store_debojit_pos_data_2026'; 
+        const clientId = 'pos_' + Math.random().toString(16).substr(2, 8);
+        let lastSyncTime = parseInt(localStorage.getItem('bs_last_sync')) || 0;
+        let isMqttConnected = false;
+        const mqttClient = mqtt.connect('wss://broker.hivemq.com:8000/mqtt', { clientId: clientId });
 
-        // --- PERMANENT SAVED UPI ID HANDLERS ---
-        function loadSavedUpiToInput(overrideVal = null) {
-            const inp = document.getElementById('upiId');
-            const btn = document.getElementById('btnEditUpi');
-            if (!inp || !btn) return;
-            const val = overrideVal !== null ? overrideVal : savedUpiId;
-            inp.value = val;
-            if (val) {
-                inp.readOnly = true;
-                inp.classList.add('upi-locked');
-                isUpiEditing = false;
-                btn.innerHTML = '<i class="fas fa-pen"></i>';
-                btn.title = 'Edit UPI ID';
-            } else {
-                inp.readOnly = false;
-                inp.classList.remove('upi-locked');
-                isUpiEditing = true;
-                btn.innerHTML = '<i class="fas fa-check"></i>';
-                btn.title = 'Save UPI ID';
-            }
-        }
-
-        function toggleUpiEdit() {
-            const inp = document.getElementById('upiId');
-            const btn = document.getElementById('btnEditUpi');
-            if (!inp || !btn) return;
-            if (!isUpiEditing) {
-                isUpiEditing = true;
-                inp.readOnly = false;
-                inp.classList.remove('upi-locked');
-                inp.focus();
-                btn.innerHTML = '<i class="fas fa-check"></i>';
-                btn.title = 'Save UPI ID';
-            } else {
-                const val = inp.value.trim();
-                savedUpiId = val;
-                localStorage.setItem('bs_saved_upi', savedUpiId);
-                if (val) {
-                    isUpiEditing = false;
-                    inp.readOnly = true;
-                    inp.classList.add('upi-locked');
-                    btn.innerHTML = '<i class="fas fa-pen"></i>';
-                    btn.title = 'Edit UPI ID';
-                    showSyncToast('UPI ID Saved!');
-                } else {
-                    showSyncToast('UPI ID Cleared');
-                }
-            }
-        }
-
-        // --- IMPROVED LOUD & CRISP GLASSY CLICK SOUND ENGINE (OFFLINE WEB AUDIO) ---
-        let uiAudioCtx = null;
-        function playClickSound() {
+        mqttClient.on('connect', () => { isMqttConnected = true; mqttClient.subscribe(mqttTopic); });
+        mqttClient.on('message', (topic, message) => {
             try {
-                if (!uiAudioCtx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioCtx) return;
-                    uiAudioCtx = new AudioCtx();
-                }
-                if (uiAudioCtx.state === 'suspended') uiAudioCtx.resume();
-                const now = uiAudioCtx.currentTime;
-
-                const osc1 = uiAudioCtx.createOscillator();
-                const gain1 = uiAudioCtx.createGain();
-                osc1.type = 'triangle';
-                osc1.frequency.setValueAtTime(920, now);
-                osc1.frequency.exponentialRampToValueAtTime(360, now + 0.055);
-                gain1.gain.setValueAtTime(0.001, now);
-                gain1.gain.linearRampToValueAtTime(0.3, now + 0.004);
-                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-                osc1.connect(gain1);
-                gain1.connect(uiAudioCtx.destination);
-                osc1.start(now);
-                osc1.stop(now + 0.065);
-
-                const osc2 = uiAudioCtx.createOscillator();
-                const gain2 = uiAudioCtx.createGain();
-                osc2.type = 'sine';
-                osc2.frequency.setValueAtTime(1900, now);
-                osc2.frequency.exponentialRampToValueAtTime(1150, now + 0.032);
-                gain2.gain.setValueAtTime(0.001, now);
-                gain2.gain.linearRampToValueAtTime(0.16, now + 0.003);
-                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.034);
-                osc2.connect(gain2);
-                gain2.connect(uiAudioCtx.destination);
-                osc2.start(now);
-                osc2.stop(now + 0.038);
-            } catch(e) {}
-        }
-
-        document.addEventListener('click', function(e) {
-            if (e.target.closest('button, .tab, .opt-btn')) {
-                playClickSound();
-            }
-        }, true);
-
-        // --- NEW FIREBASE REST API (SMART CACHE - LOW DOWNLOADS) ---
-        const FIREBASE_BASE = 'https://bholanath-store-default-rtdb.firebaseio.com/pos_data';
-        const FIREBASE_URL = FIREBASE_BASE + '.json';
-        let isSyncing = false;
-        let pendingSync = false;
-        let pendingSyncProducts = false;
-
-        function toSafeArray(val) {
-            if (!val) return [];
-            if (Array.isArray(val)) return val.filter(x => x !== null && x !== undefined);
-            return Object.values(val).filter(x => x !== null && x !== undefined);
-        }
-
-        function updateCloudStatusUI(connected, customMsg="") {
-            const statusEl = document.getElementById('cloudStatusText'); 
-            if(!statusEl) return;
-            if(connected) {
-                statusEl.style.color = "#4ade80"; 
-                statusEl.innerHTML = `<i class="fas fa-circle" style="font-size:8px;"></i> ${customMsg || "Firebase: Synced Successfully"}`;
-            } else {
-                statusEl.style.color = "#ff6b78"; 
-                statusEl.innerHTML = `<i class="fas fa-circle" style="font-size:8px;"></i> ${customMsg || "Firebase: Offline"}`;
-            }
-        }
-
-        function showSyncToast(msg) {
-            const ind = document.getElementById('syncIndicator'); 
-            ind.innerHTML = `<i class="fas fa-sync fa-spin"></i> ${msg}`;
-            ind.style.display = 'block'; 
-            setTimeout(() => { ind.style.display = 'none'; }, 2000);
-        }
-
-        function refreshActiveView() {
-            if(document.getElementById('home').classList.contains('active')) renderHistory();
-            if(document.getElementById('products').classList.contains('active')) renderProducts(true);
-            if(document.getElementById('reports').classList.contains('active')) updateReports();
-            if(document.getElementById('trashSec').classList.contains('active')) renderTrash();
-            if(document.getElementById('customersSec').classList.contains('active')) renderCustomers();
-            if(document.getElementById('customerDetailsSec').classList.contains('active')) renderCustomerDetails();
-        }
-
-        async function fetchFromFirebase(isManual = false) {
-            if(isManual) {
-                await forceSyncPull();
-                return;
-            }
-            updateCloudStatusUI(false, "Checking Firebase...");
-            try {
-                const tsRes = await fetch(FIREBASE_BASE + '/timestamp.json');
-                if(!tsRes.ok) throw new Error("Network Error");
-                const remoteTs = await tsRes.json();
-
-                if (!remoteTs) {
-                    if (products.length > 0 || salesHistory.length > 0 || customers.length > 0) {
-                        syncToFirebase(true);
-                    } else {
-                        updateCloudStatusUI(true, "Firebase: Connected (Empty)");
-                    }
-                    return;
-                }
-
-                if (remoteTs === lastSyncTime && (products.length > 0 || salesHistory.length > 0 || customers.length > 0)) {
-                    updateCloudStatusUI(true, "Firebase: Synced (Cached)");
-                    return;
-                }
-
-                if (lastSyncTime > remoteTs) {
-                    syncToFirebase(true);
-                    return;
-                }
-
-                const prodTsRes = await fetch(FIREBASE_BASE + '/productsTimestamp.json');
-                const remoteProdTs = prodTsRes.ok ? await prodTsRes.json() : null;
-
-                if (products.length > 0 && remoteProdTs && remoteProdTs === lastProductsSyncTime) {
-                    const [sRes, tRes, cRes] = await Promise.all([
-                        fetch(FIREBASE_BASE + '/salesHistory.json'),
-                        fetch(FIREBASE_BASE + '/trashHistory.json'),
-                        fetch(FIREBASE_BASE + '/customers.json')
-                    ]);
-                    salesHistory = toSafeArray(sRes.ok ? await sRes.json() : null);
-                    trashHistory = toSafeArray(tRes.ok ? await tRes.json() : null);
-                    customers = toSafeArray(cRes.ok ? await cRes.json() : null);
-                    lastSyncTime = remoteTs;
-
-                    localStorage.setItem('bs_sales', JSON.stringify(salesHistory));
-                    localStorage.setItem('bs_trash', JSON.stringify(trashHistory));
-                    localStorage.setItem('bs_customers', JSON.stringify(customers));
-                    localStorage.setItem('bs_last_sync', lastSyncTime);
-
-                    refreshActiveView();
-                    updateCloudStatusUI(true, "Firebase: Synced (Products Cached)");
-                } else {
-                    const response = await fetch(FIREBASE_URL);
-                    if(!response.ok) throw new Error("Network Error");
-                    const data = await response.json();
-
-                    if (data) {
-                        products = toSafeArray(data.products);
-                        salesHistory = toSafeArray(data.salesHistory);
-                        trashHistory = toSafeArray(data.trashHistory);
-                        customers = toSafeArray(data.customers);
-                        lastSyncTime = data.timestamp || remoteTs;
-                        lastProductsSyncTime = data.productsTimestamp || lastSyncTime;
-
-                        localStorage.setItem('bs_products', JSON.stringify(products)); 
-                        localStorage.setItem('bs_sales', JSON.stringify(salesHistory));
-                        localStorage.setItem('bs_trash', JSON.stringify(trashHistory)); 
-                        localStorage.setItem('bs_customers', JSON.stringify(customers));
-                        localStorage.setItem('bs_last_sync', lastSyncTime);
-                        localStorage.setItem('bs_products_sync', lastProductsSyncTime);
-
-                        refreshActiveView();
-                        updateCloudStatusUI(true, "Firebase: Synced Successfully");
-                    }
-                }
-            } catch(e) {
-                updateCloudStatusUI(false, "Firebase Offline / Error");
-            }
-        }
-
-        async function syncToFirebase(includeProducts = false) {
-            if(isSyncing) {
-                pendingSync = true;
-                if (includeProducts) pendingSyncProducts = true;
-                return;
-            }
-            isSyncing = true;
-            updateCloudStatusUI(false, "Syncing to Firebase...");
-            const mustSyncProducts = includeProducts || localStorage.getItem('bs_products_dirty') === '1';
-            try {
-                const payload = {
-                    salesHistory: salesHistory.length ? salesHistory : null,
-                    trashHistory: trashHistory.length ? trashHistory : null,
-                    customers: customers.length ? customers : null,
-                    timestamp: lastSyncTime
-                };
-                if (mustSyncProducts) {
-                    payload.products = products.length ? products : null;
-                    payload.productsTimestamp = lastProductsSyncTime;
-                }
-                const response = await fetch(FIREBASE_URL, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                
-                if(response.ok) {
-                    if (mustSyncProducts) localStorage.removeItem('bs_products_dirty');
-                    updateCloudStatusUI(true, "Firebase: Synced Successfully");
-                } else {
-                    updateCloudStatusUI(false, "Firebase Sync Failed");
-                }
-            } catch(e) {
-                updateCloudStatusUI(false, "Saved Locally (Offline)");
-            }
-            isSyncing = false;
-            if (pendingSync) {
-                const nextProd = pendingSyncProducts;
-                pendingSync = false;
-                pendingSyncProducts = false;
-                syncToFirebase(nextProd);
-            }
-        }
-
-        async function forceSyncPull() {
-            showSyncToast("Force pulling from Firebase...");
-            updateCloudStatusUI(false, "Syncing from Cloud...");
-            try {
-                const response = await fetch(FIREBASE_URL);
-                if (!response.ok) throw new Error("Network Error");
-                const data = await response.json();
-
-                if (data) {
-                    products = toSafeArray(data.products);
-                    salesHistory = toSafeArray(data.salesHistory);
-                    trashHistory = toSafeArray(data.trashHistory);
-                    customers = toSafeArray(data.customers);
-                    lastSyncTime = data.timestamp || Date.now();
-                    lastProductsSyncTime = data.productsTimestamp || lastSyncTime;
-
+                const data = JSON.parse(message.toString());
+                if (data.timestamp && data.timestamp > lastSyncTime) {
+                    products = data.products || []; salesHistory = data.salesHistory || []; trashHistory = data.trashHistory || [];
+                    lastSyncTime = data.timestamp;
                     localStorage.setItem('bs_products', JSON.stringify(products));
                     localStorage.setItem('bs_sales', JSON.stringify(salesHistory));
                     localStorage.setItem('bs_trash', JSON.stringify(trashHistory));
-                    localStorage.setItem('bs_customers', JSON.stringify(customers));
                     localStorage.setItem('bs_last_sync', lastSyncTime);
-                    localStorage.setItem('bs_products_sync', lastProductsSyncTime);
-                    localStorage.removeItem('bs_products_dirty');
-
-                    refreshActiveView();
-                    updateCloudStatusUI(true, "Firebase: Force Synced");
-                    showSyncToast("Cloud data updated!");
-                } else {
-                    updateCloudStatusUI(true, "Firebase: Connected (Empty)");
-                    showSyncToast("Cloud is empty");
+                    renderProducts(); renderHistory(); renderTrash(); updateReports();
                 }
-            } catch (e) {
-                updateCloudStatusUI(false, "Firebase Offline / Error");
-                showSyncToast("Failed to connect Firebase");
-            }
-        }
+            } catch(e) {}
+        });
 
-        window.onload = () => { 
-            loadSavedUpiToInput();
-            refreshActiveView(); 
-            fetchFromFirebase(); 
-        }
+        window.onload = () => { renderProducts(); renderHistory(); updateReports(); }
 
-        function saveData(productsChanged = false) {
-            localStorage.setItem('bs_products', JSON.stringify(products)); 
+        function saveData() {
+            localStorage.setItem('bs_products', JSON.stringify(products));
             localStorage.setItem('bs_sales', JSON.stringify(salesHistory));
-            localStorage.setItem('bs_trash', JSON.stringify(trashHistory)); 
-            localStorage.setItem('bs_customers', JSON.stringify(customers));
-            lastSyncTime = Date.now(); 
-            localStorage.setItem('bs_last_sync', lastSyncTime);
-            if (productsChanged) {
-                lastProductsSyncTime = lastSyncTime;
-                localStorage.setItem('bs_products_sync', lastProductsSyncTime);
-                localStorage.setItem('bs_products_dirty', '1');
-            }
+            localStorage.setItem('bs_trash', JSON.stringify(trashHistory));
+            lastSyncTime = Date.now(); localStorage.setItem('bs_last_sync', lastSyncTime);
             updateReports();
-            syncToFirebase(productsChanged); 
-        }
 
-        // --- SUCCESS ANIMATION & SOUND ENGINE ---
-        function playSuccessSound() {
-            try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                function playNote(freq, type, startTime, duration, vol) {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.connect(gain); gain.connect(ctx.destination);
-                    osc.type = type; osc.frequency.setValueAtTime(freq, startTime);
-                    gain.gain.setValueAtTime(0, startTime);
-                    gain.gain.linearRampToValueAtTime(vol, startTime + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-                    osc.start(startTime); osc.stop(startTime + duration);
-                }
-                const now = ctx.currentTime;
-                playNote(987.77, 'sine', now, 0.4, 0.6); 
-                playNote(1318.51, 'sine', now + 0.12, 0.6, 0.6); 
-            } catch(e){}
-        }
-
-        function showSuccessOverlay(msg, isSale) {
-            clearTimeout(successAutoTimer);
-            document.getElementById('successText').innerText = msg;
-            const overlay = document.getElementById('successOverlay');
-            const closeBtn = document.getElementById('successCloseBtn');
-            const actions = document.getElementById('successActions');
-            
-            if(isSale) {
-                closeBtn.style.display = 'block';
-                actions.style.display = 'flex'; 
-            } else {
-                closeBtn.style.display = 'none';
-                actions.style.display = 'none'; 
-                successAutoTimer = setTimeout(() => { closeSuccessOverlay(); }, 2500);
-            }
-            
-            overlay.style.display = 'flex';
-            setTimeout(() => { overlay.style.opacity = '1'; }, 10);
-            playSuccessSound();
-        }
-
-        function handleSuccessOverlayTap() {
-            const actions = document.getElementById('successActions');
-            if (actions.style.display === 'none') closeSuccessOverlay();
-        }
-
-        function closeSuccessOverlay() {
-            clearTimeout(successAutoTimer);
-            const overlay = document.getElementById('successOverlay');
-            overlay.style.opacity = '0'; 
-            setTimeout(() => { overlay.style.display = 'none'; }, 300);
-        }
-
-        function viewFromSuccess() {
-            closeSuccessOverlay();
-            generateInvoice(true, currentInvoiceData);
-            document.getElementById('saveInvoiceBtn').style.display = 'none';
-        }
-
-        // --- CUSTOMER LOGIC & RENDER ---
-        function showCustomerSuggestions(q) {
-            const box = document.getElementById('custSuggestions'); box.innerHTML = '';
-            if(!q) { box.style.display = 'none'; return; }
-            let matches = customers.filter(c => c.name.toLowerCase().includes(q.toLowerCase()) || (c.phone && c.phone.includes(q)));
-            
-            if(matches.length > 0) {
-                box.style.display = 'block';
-                let html = '';
-                matches.forEach(c => { 
-                    let idx = customers.indexOf(c);
-                    html += `<div class="suggestion-item" onclick="selectCustomerByIndex(${idx})">
-                        <i class="fas fa-user" style="color:rgba(255,255,255,0.78);"></i> <span>${c.name} ${c.phone ? ' - '+c.phone : ''}</span>
-                    </div>`; 
-                });
-                box.innerHTML = html;
-            } else {
-                box.style.display = 'none';
+            if(isMqttConnected) {
+                const indicator = document.getElementById('syncIndicator'); indicator.style.display = 'block';
+                const payload = JSON.stringify({ products, salesHistory, trashHistory, timestamp: lastSyncTime });
+                mqttClient.publish(mqttTopic, payload, { retain: true }); 
+                setTimeout(() => { indicator.style.display = 'none'; }, 1000);
             }
         }
 
-        window.selectCustomerByIndex = function(idx) {
-            selectCustomer(customers[idx].name, customers[idx].phone || '');
-        }
-
-        function selectCustomer(name, phone) {
-            document.getElementById('custName').value = name;
-            document.getElementById('custPhone').value = phone;
-            document.getElementById('custSuggestions').style.display = 'none';
-        }
-
-        function openAddCustomerModal() {
-            document.getElementById('customerModalTitle').innerText = "Add New Customer";
-            document.getElementById('editCustIndex').value = "-1";
-            document.getElementById('cNameInput').value = '';
-            document.getElementById('cPhoneInput').value = '';
-            showSection('addCustomerModal');
-        }
-
-        function editCustomer(idx, e) {
-            stopProp(e); closeAllOptions();
-            document.getElementById('customerModalTitle').innerText = "Edit Customer";
-            document.getElementById('editCustIndex').value = idx;
-            document.getElementById('cNameInput').value = customers[idx].name;
-            document.getElementById('cPhoneInput').value = customers[idx].phone || '';
-            showSection('addCustomerModal');
-        }
-
-        function saveCustomer() {
-            let name = document.getElementById('cNameInput').value.trim();
-            let phone = document.getElementById('cPhoneInput').value.trim();
-            let idx = parseInt(document.getElementById('editCustIndex').value);
-            
-            if(!name) return alert("Customer Name is required!");
-
-            if(phone) {
-                let existing = customers.find((c, i) => i !== idx && c.phone === phone);
-                if(existing) {
-                    alert(`⚠️ Error: This phone number is already registered to '${existing.name}'.\nDuplicate numbers are not allowed.`);
-                    return;
-                }
-            }
-
-            if(idx > -1) {
-                let oldName = customers[idx].name;
-                customers[idx].name = name;
-                customers[idx].phone = phone;
-                
-                salesHistory.forEach(s => { 
-                    if(s.custName === oldName) {
-                        s.custName = name;
-                        s.custPhone = phone; 
-                    }
-                });
-            } else {
-                let existingName = customers.find(c => c.name.toLowerCase() === name.toLowerCase());
-                if(existingName) return alert("A customer with this exact name already exists!");
-                
-                customers.push({name: name, phone: phone});
-            }
-
-            saveData();
-            showSection('customersSec');
-        }
-
-        function renderCustomers() {
-            const list = document.getElementById('customerList'); 
-            const q = document.getElementById('searchCustomer').value.toLowerCase();
-            
-            let custStats = {};
-            salesHistory.forEach(s => {
-                if(s.custName === "Walk-in Customer") return;
-                let t = new Date(s.date).getTime();
-                if(!custStats[s.custName]) custStats[s.custName] = { lastSale: 0, due: 0 };
-                if(t > custStats[s.custName].lastSale) custStats[s.custName].lastSale = t;
-                if(s.status === 'CREDIT') custStats[s.custName].due += s.due;
-            });
-
-            let filtered = customers.filter(c => c.name.toLowerCase().includes(q) || (c.phone && c.phone.includes(q)));
-            
-            filtered.sort((a, b) => {
-                let tA = custStats[a.name] ? custStats[a.name].lastSale : 0;
-                let tB = custStats[b.name] ? custStats[b.name].lastSale : 0;
-                return tB - tA; 
-            });
-
-            let countDisp = document.getElementById('customerCountDisplay');
-            if(countDisp) countDisp.innerText = filtered.length;
-
-            if (filtered.length === 0) {
-                list.innerHTML = '<p style="text-align:center; color:rgba(255,255,255,0.8);">No customers found.</p>';
-                return;
-            }
-            
-            let html = '';
-            filtered.forEach(c => {
-                const realIndex = customers.indexOf(c);
-                const isSelected = selectedIndexes.has(realIndex) ? 'selected-card' : '';
-                let due = custStats[c.name] ? custStats[c.name].due : 0;
-                
-                html += `
-                <div class="card ${isSelected}" style="border-left:3px solid ${due > 0 ? 'var(--primary-red)' : 'rgba(255,255,255,0.75)'}; cursor:pointer; margin-bottom:8px;"
-                     onmousedown="handleStartPress('customer', ${realIndex})" onmouseleave="handleEndPress()" onmouseup="handleEndPress()" ontouchstart="handleStartPress('customer', ${realIndex})" ontouchmove="handleEndPress()" ontouchend="handleEndPress()" onclick="handleItemClick('customer', ${realIndex}, event)">
-                    
-                    <div class="fallback-icon" style="width:40px;height:40px;font-size:18px;"><i class="fas fa-user"></i></div>
-                    <div class="card-content" style="pointer-events:none;">
-                        <h4 style="font-size:14px;">${c.name}</h4>
-                        <p style="font-size:11px;color:rgba(255,255,255,0.72);">Phone: ${c.phone || 'N/A'}</p>
-                        ${due > 0 ? `<h4 style="font-size:13px; color:var(--primary-red); margin-top:3px;">Pending Credit: ₹${due.toFixed(2)}</h4>` 
-                                  : `<h4 style="font-size:13px; color:var(--green-paid); margin-top:3px;">No Dues</h4>`}
-                    </div>
-
-                    <div class="card-opts" id="opts-customer-${realIndex}" onclick="stopProp(event)">
-                        <button class="opt-btn" style="color:#ffffff;" onclick="editCustomer(${realIndex}, event)" title="Edit"><i class="fas fa-edit"></i></button>
-                        <button class="opt-btn" style="color:var(--primary-red);" onclick="startSelection('customer', ${realIndex}, event)" title="Select"><i class="fas fa-check-square"></i></button>
-                        <button class="opt-btn" style="color:#e2e8f0;" onclick="closeOptionsFix(event)" title="Close"><i class="fas fa-times"></i></button>
-                    </div>
-                </div>`;
-            });
-            list.innerHTML = html;
-        }
-
-        function renderCustomerDetails() {
-            if(currentCustomerDetailIndex === -1 || !customers[currentCustomerDetailIndex]) return;
-            let c = customers[currentCustomerDetailIndex];
-            document.getElementById('cdName').innerText = c.name;
-            document.getElementById('cdPhone').innerText = c.phone || 'N/A';
-            
-            let totalAmount = 0;
-            let listHtml = '';
-            
-            for (let i = salesHistory.length - 1; i >= 0; i--) {
-                let sale = salesHistory[i];
-                if (sale.custName === c.name) {
-                    totalAmount += sale.total;
-                    const isSelected = selectedIndexes.has(i) ? 'selected-card' : '';
-                    
-                    listHtml += `
-                    <div class="card ${isSelected}" style="border-left:3px solid ${sale.status==='PAID' ? 'var(--green-paid)' : 'var(--primary-red)'}; cursor:pointer;"
-                         onmousedown="handleStartPress('cdhistory', ${i})" onmouseleave="handleEndPress()" onmouseup="handleEndPress()" ontouchstart="handleStartPress('cdhistory', ${i})" ontouchmove="handleEndPress()" ontouchend="handleEndPress()" onclick="handleItemClick('cdhistory', ${i}, event)">
-                        <div class="card-content">
-                            <h4>Inv: ${sale.invNo} <span class="badge ${sale.status==='PAID' ? 'bg-paid' : 'bg-credit'}">${sale.status}</span></h4>
-                            <p style="font-size:11px;color:rgba(255,255,255,0.72);">${sale.date}</p>
-                            <h4 style="font-size:14px; margin-top:3px;">Tot: ₹${sale.total} | <span style="color:var(--primary-red);">Due: ₹${sale.due}</span></h4>
-                        </div>
-                        <div class="card-opts" id="opts-cdhistory-${i}" onclick="stopProp(event)">
-                            <button class="opt-btn" style="color:#ffffff;" onclick="directEditInvoice(${i}, event)" title="Edit"><i class="fas fa-edit"></i></button>
-                            <button class="opt-btn" style="color:var(--primary-red);" onclick="startSelection('cdhistory', ${i}, event)" title="Select"><i class="fas fa-check-square"></i></button>
-                            <button class="opt-btn" style="color:#e2e8f0;" onclick="closeOptionsFix(event)" title="Close"><i class="fas fa-times"></i></button>
-                        </div>`;
-                        
-                    if(sale.status === 'CREDIT') { 
-                        listHtml += `<button onclick="stopProp(event); openCreditPay(${i})" class="btn-green" style="width:auto; padding:8px; pointer-events:auto; z-index:9;"><i class="fas fa-rupee-sign"></i> Pay</button>`; 
-                    }
-                    listHtml += `</div>`;
-                }
-            }
-
-            document.getElementById('cdTotalSales').innerText = totalAmount.toFixed(2);
-            document.getElementById('cdHistoryList').innerHTML = listHtml || '<p style="text-align:center; padding:10px; color:rgba(255,255,255,0.8);">No sales history found.</p>';
-        }
-
-        function showCustomerDetails(idx) {
-            currentCustomerDetailIndex = idx;
-            showSection('customerDetailsSec'); 
-        }
-
-        function toggleChecklistMode() {
-            isChecklistMode = !isChecklistMode;
-            renderInvoiceItemsTable();
-            
-            document.getElementById('btnToggleChecklist').style.display = isChecklistMode ? 'none' : 'block';
-            document.getElementById('btnSaveChecklist').style.display = isChecklistMode ? 'block' : 'none';
-            
-            document.getElementById('btnWaShare').style.display = isChecklistMode ? 'none' : 'block';
-            document.getElementById('btnPdfDownload').style.display = isChecklistMode ? 'none' : 'block';
-            
-            let saveDoneBtn = document.getElementById('saveInvoiceBtn');
-            if (!saveDoneBtn.dataset.origDisplay) saveDoneBtn.dataset.origDisplay = saveDoneBtn.style.display;
-            saveDoneBtn.style.display = isChecklistMode ? 'none' : saveDoneBtn.dataset.origDisplay;
-        }
-
-        function renderInvoiceItemsTable() {
-            let tbody = '';
-            currentInvoiceData.items.forEach((p, i) => { 
-                let chk = isChecklistMode ? `<input type="checkbox" id="chkItem_${i}" checked onchange="recalcChecklist()" style="width:16px; height:16px; margin-right:8px; vertical-align:middle; accent-color:#333;">` : '';
-                let itemTot = Number(getItemTotal(p).toFixed(2));
-                tbody += `<tr><td>${chk}<span id="itemName_${i}">${p.name}</span></td><td>${p.qty}</td><td>₹${p.cartPrice}</td><td>₹${itemTot}</td></tr>`; 
-            });
-            document.getElementById('invoiceTableBody').innerHTML = tbody;
-            
-            document.getElementById('invTotal').innerText = currentInvoiceData.total.toFixed(2);
-            document.getElementById('invReceived').innerText = currentInvoiceData.received.toFixed(2);
-            document.getElementById('invDue').innerText = currentInvoiceData.due.toFixed(2);
-            
-            const wm = document.getElementById('invWatermark');
-            wm.innerText = currentInvoiceData.status;
-            wm.className = `watermark ${currentInvoiceData.status === 'PAID' ? 'wm-paid' : 'wm-credit'}`;
-        }
-
-        function recalcChecklist() {
-            let newTotal = 0;
-            currentInvoiceData.items.forEach((p, i) => {
-                let cb = document.getElementById(`chkItem_${i}`);
-                let nameSpan = document.getElementById(`itemName_${i}`);
-                if(cb && cb.checked) {
-                    newTotal += getItemTotal(p);
-                    nameSpan.style.textDecoration = 'none';
-                    nameSpan.style.color = 'inherit';
-                } else if(cb && !cb.checked) {
-                    nameSpan.style.textDecoration = 'line-through';
-                    nameSpan.style.color = 'gray';
-                }
-            });
-            
-            let rec = currentInvoiceData.received;
-            let newDue = newTotal - rec;
-            newDue = newDue > 0 ? newDue : 0;
-            
-            document.getElementById('invTotal').innerText = newTotal.toFixed(2);
-            document.getElementById('invDue').innerText = newDue.toFixed(2);
-            
-            let wm = document.getElementById('invWatermark');
-            let newStatus = newDue > 0 ? 'CREDIT' : 'PAID';
-            wm.innerText = newStatus;
-            wm.className = `watermark ${newStatus === 'PAID' ? 'wm-paid' : 'wm-credit'}`;
-        }
-
-        function saveChecklistChanges() {
-            if(!confirm("Modify this invoice? Unchecked items will be removed permanently.")) return;
-            
-            let newItems = [];
-            let newTotal = 0;
-            currentInvoiceData.items.forEach((p, i) => {
-                let cb = document.getElementById(`chkItem_${i}`);
-                if(cb && cb.checked) {
-                    newItems.push(p);
-                    newTotal += getItemTotal(p);
-                }
-            });
-            
-            if(newItems.length === 0) {
-                alert("Cannot save an empty invoice!");
-                return;
-            }
-
-            currentInvoiceData.items = newItems;
-            currentInvoiceData.total = newTotal;
-            
-            let due = newTotal - currentInvoiceData.received;
-            currentInvoiceData.due = due > 0 ? due : 0;
-            currentInvoiceData.status = currentInvoiceData.due > 0 ? 'CREDIT' : 'PAID';
-            
-            let historyIndex = salesHistory.findIndex(s => s.invNo === currentInvoiceData.invNo);
-            if(historyIndex > -1) {
-                salesHistory[historyIndex] = currentInvoiceData;
-            }
-            
-            saveData();
-            isChecklistMode = false;
-            
-            refreshActiveView();
-            prepareInvoiceDOM(currentInvoiceData);
-            alert("Invoice updated successfully!");
-        }
-
-        function toast(msg, ms) {
-            let t = document.getElementById('pdfToast');
-            if (!t) {
-                t = document.createElement('div');
-                t.id = 'pdfToast';
-                t.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(24,28,35,0.94);color:#fff;border:1px solid rgba(255,255,255,0.35);' +
-                    'padding:10px 18px;border-radius:20px;font-size:13px;z-index:1000001;display:none;max-width:85%;text-align:center;';
-                document.body.appendChild(t);
-            }
-            t.textContent = msg;
-            t.style.display = 'block';
-            clearTimeout(t._h);
-            if (ms) t._h = setTimeout(function () { t.style.display = 'none'; }, ms);
-        }
-        
-        function hideToast() { 
-            let t = document.getElementById('pdfToast'); 
-            if (t) t.style.display = 'none'; 
-        }
-
-        function legacyCopy(txt) {
-            var ta = document.createElement('textarea');
-            ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0;';
-            document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            ta.remove();
-        }
-
-        function showLinkSheet(link, name) {
-            let old = document.getElementById('pdfLinkSheet'); if (old) old.remove();
-            let wrap = document.createElement('div');
-            wrap.id = 'pdfLinkSheet';
-            wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000000;display:flex;align-items:flex-end;';
-            let wa = 'https://wa.me/?text=' + encodeURIComponent('Invoice from Bholanath Store: ' + link);
-            let btn = 'display:block;text-align:center;text-decoration:none;border:none;border-radius:8px;padding:12px;' +
-                'font-weight:600;font-size:14px;width:100%;margin-top:10px;color:#fff;cursor:pointer;';
-            wrap.innerHTML =
-                '<div style="background:#fff;width:100%;border-radius:16px 16px 0 0;padding:18px 16px 24px;color:#1b263b;">' +
-                '<div style="font-weight:700;font-size:16px;margin-bottom:4px;"><i class="fas fa-file-pdf" style="color:#e63946"></i> PDF Ready!</div>' +
-                '<div style="font-size:12px;color:#666;margin-bottom:10px;">' + name + '</div>' +
-                '<a href="' + link + '" target="_blank" rel="noopener" style="' + btn + 'background:#e63946;">Open / Download PDF</a>' +
-                '<a href="' + wa + '" target="_blank" rel="noopener" style="' + btn + 'background:#25D366;">Share link on WhatsApp</a>' +
-                '<button id="pdfCopyBtn" style="' + btn + 'background:#0077b6;">Copy Link</button>' +
-                '<button id="pdfCloseBtn" style="' + btn + 'background:#6c757d;">Close</button></div>';
-            document.body.appendChild(wrap);
-            document.getElementById('pdfCopyBtn').onclick = function () {
-                if (navigator.clipboard) { 
-                    navigator.clipboard.writeText(link).catch(()=>{ legacyCopy(link); }); 
-                } else { 
-                    legacyCopy(link); 
-                }
-                toast('Link copied to clipboard!', 1800);
-            };
-            document.getElementById('pdfCloseBtn').onclick = function () { wrap.remove(); };
-        }
-
-        window.downloadInvoicePDF = async function () {
-            if(!currentInvoiceData) return;
-            prepareInvoiceDOM(currentInvoiceData);
-
-            let el = document.getElementById('printArea');
-            let name = 'Invoice_' + currentInvoiceData.invNo + '.pdf';
-            toast('Generating PDF...');
-
-            try {
-                let blob = await html2pdf().set({
-                    margin: 8,
-                    image: { type: 'jpeg', quality: 0.95 },
-                    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
-                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-                }).from(el).outputPdf('blob');
-
-                let ua = navigator.userAgent || '';
-                let isWebView = /Android/i.test(ua) && /;\s*wv\)|Version\/\d+\.\d+/i.test(ua);
-
-                if (!isWebView) {
-                    let url = URL.createObjectURL(blob);
-                    let a = document.createElement('a');
-                    a.href = url; a.download = name;
-                    document.body.appendChild(a); a.click();
-                    setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 4000);
-                    toast('PDF Downloaded', 2000);
-                    return;
-                }
-
-                toast('Uploading to Cloud Bridge...');
-                let fd = new FormData();
-                fd.append('file', blob, name);
-                
-                let res = await fetch('https://tmpfiles.org/api/v1/upload', { method: 'POST', body: fd });
-                let json = await res.json();
-                let dlUrl = json && json.data && json.data.url;
-
-                if (!dlUrl) throw new Error('Upload failed');
-                dlUrl = dlUrl.replace('http://', 'https://').replace('tmpfiles.org/', 'tmpfiles.org/dl/');
-                
-                hideToast();
-                showLinkSheet(dlUrl, name);
-
-            } catch (err) {
-                console.error(err);
-                toast('Failed. Please check internet connection.', 4000);
-            }
-        };
-
-        function prepareInvoiceDOM(invData) {
-            currentInvoiceData = JSON.parse(JSON.stringify(invData)); 
-            isChecklistMode = false;
-            
-            document.getElementById('invCustName').innerText = currentInvoiceData.custName;
-            document.getElementById('invCustPhone').innerText = currentInvoiceData.custPhone || '';
-            document.getElementById('invDate').innerText = currentInvoiceData.date;
-            document.getElementById('invNo').innerText = currentInvoiceData.invNo;
-            
-            renderInvoiceItemsTable();
-            
-            document.getElementById('btnToggleChecklist').style.display = 'block';
-            document.getElementById('btnSaveChecklist').style.display = 'none';
-            document.getElementById('btnWaShare').style.display = 'block';
-            document.getElementById('btnPdfDownload').style.display = 'block';
-            let saveDoneBtn = document.getElementById('saveInvoiceBtn');
-            if (saveDoneBtn.dataset.origDisplay) saveDoneBtn.style.display = saveDoneBtn.dataset.origDisplay;
-            
-            const qrBox = document.getElementById('qrContainer');
-            if(currentInvoiceData.upi) {
-                qrBox.style.display = 'block'; 
-                document.getElementById('qrcode').innerHTML = ""; 
-                new QRCode(document.getElementById("qrcode"), { 
-                    text: `upi://pay?pa=${currentInvoiceData.upi}&pn=BholanathStore&am=${currentInvoiceData.total}&cu=INR`, 
-                    width: 100, height: 100 
-                });
-            } else { 
-                qrBox.style.display = 'none'; 
-            }
-        }
-
-        function shareOnWhatsApp() {
-            if(!currentInvoiceData) return;
-            let inv = currentInvoiceData;
-            
-            let text = `*Bholanath Store*\n`;
-            text += `Khairabari, Assam\n`;
-            text += `------------------------\n`;
-            text += `Inv: ${inv.invNo}\n`;
-            text += `Date: ${inv.date}\n`;
-            text += `Customer: ${inv.custName}\n`;
-            if (inv.custPhone) text += `Phone: ${inv.custPhone}\n`;
-            text += `------------------------\n`;
-            text += `*Items:*\n`;
-            
-            inv.items.forEach((item, index) => {
-                let itemTotal = Number(getItemTotal(item).toFixed(2));
-                text += `${index + 1}. ${item.name} (x${item.qty}) - ₹${itemTotal}\n`;
-            });
-            
-            text += `------------------------\n`;
-            text += `Total Amount: ₹${inv.total}\n`;
-            text += `Received: ₹${inv.received}\n`;
-            text += `Due (Credit): ₹${inv.due}\n`;
-            text += `Status: *${inv.status}*\n`;
-            text += `------------------------\n`;
-            text += `Thank You!\n`;
-
-            const whatsappUrl = `whatsapp://send?phone=${inv.custPhone ? '91' + inv.custPhone : ''}&text=${encodeURIComponent(text)}`;
-            window.location.href = whatsappUrl;
-        }
-
-        function getNextInvoiceNo() {
-            let maxNum = 0;
-            salesHistory.forEach(s => {
-                if (s.invNo && s.invNo.startsWith("BS-")) {
-                    let numPart = s.invNo.replace("BS-", "");
-                    let num = parseInt(numPart);
-                    if (!isNaN(num) && num > maxNum) { maxNum = num; }
-                }
-            });
-            let nextNum = maxNum > 0 ? maxNum + 1 : 1001;
-            return "BS-" + String(nextNum).padStart(5, '0');
-        }
-
+        // Properly stop event propagation for closing buttons
         function stopProp(e) { if(e) { e.preventDefault(); e.stopPropagation(); } }
 
+        // --- LONG PRESS & FULL-COVERAGE CONTEXT MENU ---
         function handleStartPress(type, index) {
             if(activeSelectMode !== null) return; 
             isPressing = true;
@@ -1650,40 +697,36 @@
             const el = document.getElementById(activeOptionsId);
             if(el) el.classList.add('show');
         }
+
         function closeAllOptions(e) {
             document.querySelectorAll('.card-opts').forEach(el => el.classList.remove('show'));
             activeOptionsId = null;
-            if (e && e.target && (e.target.id === 'custName' || e.target.closest('#custSuggestions'))) return;
-            document.getElementById('custSuggestions').style.display = 'none'; 
         }
-        function closeOptionsFix(e) { stopProp(e); closeAllOptions(); }
 
+        function closeOptionsFix(e) {
+            stopProp(e);
+            closeAllOptions();
+        }
+
+        // --- SELECTION MODE LOGIC ---
         function startSelection(type, index, e) {
             stopProp(e); closeAllOptions();
             activeSelectMode = type; selectedIndexes.clear(); selectedIndexes.add(index);
             updateSelectionBarUI();
-            refreshActiveView();
+            if(type === 'history') renderHistory(); else if(type === 'trash') renderTrash(); else if(type === 'product') renderProducts();
         }
+
         function handleItemClick(type, index, e) {
             if(activeOptionsId) { closeAllOptions(); return; }
             if (activeSelectMode === type) {
                 if (selectedIndexes.has(index)) selectedIndexes.delete(index);
                 else selectedIndexes.add(index);
+                
                 if (selectedIndexes.size === 0) exitSelectionMode();
-                else { 
-                    updateSelectionBarUI(); 
-                    refreshActiveView();
-                }
+                else { updateSelectionBarUI(); if(type === 'history') renderHistory(); else if(type === 'trash') renderTrash(); else if(type === 'product') renderProducts(); }
             } else if (activeSelectMode === null) {
-                if(type === 'history' || type === 'cdhistory') {
-                    prepareInvoiceDOM(salesHistory[index]);
-                    document.getElementById('saveInvoiceBtn').style.display = 'none';
-                    document.getElementById('bottomNav').style.display = 'none'; 
-                    document.getElementById('invoiceModal').style.display = 'block'; 
-                    document.getElementById('invoiceModal').scrollTop = 0;
-                }
-                if(type === 'product') editP(index);
-                if(type === 'customer') showCustomerDetails(index);
+                if(type === 'history') generateInvoice(true, salesHistory[index]);
+                if(type === 'product') editP(index); // Optional: normal click edits product
             }
         }
 
@@ -1698,442 +741,130 @@
                 actions.innerHTML = `<button onclick="deleteSelectedItems()"><i class="fas fa-trash"></i></button><button onclick="exitSelectionMode()"><i class="fas fa-times"></i></button>`;
             }
         }
+
         function exitSelectionMode() {
             activeSelectMode = null; selectedIndexes.clear();
             document.getElementById('selectionBar').classList.remove('show'); document.getElementById('bottomNav').style.display = 'flex';
-            refreshActiveView();
+            renderProducts(); renderHistory(); renderTrash();
         }
-        
+
         function deleteSelectedItems() {
             if(selectedIndexes.size === 0) return;
             let indexes = Array.from(selectedIndexes).sort((a,b) => b-a);
-            
             if (activeSelectMode === 'product') {
-                if(confirm("Permanently delete selected products?")) { indexes.forEach(i => products.splice(i, 1)); saveData(true); exitSelectionMode(); }
-            } else if (activeSelectMode === 'history' || activeSelectMode === 'cdhistory') {
-                if(confirm("Move selected to Trash?")) { 
-                    indexes.forEach(i => { trashHistory.push(salesHistory[i]); salesHistory.splice(i, 1); }); 
-                    saveData(); exitSelectionMode(); 
-                }
+                if(confirm("Permanently delete selected products?")) { indexes.forEach(i => products.splice(i, 1)); saveData(); exitSelectionMode(); }
+            } else if (activeSelectMode === 'history') {
+                if(confirm("Move selected to Trash?")) { indexes.forEach(i => { trashHistory.push(salesHistory[i]); salesHistory.splice(i, 1); }); saveData(); exitSelectionMode(); }
             } else if (activeSelectMode === 'trash') {
                 if(confirm("Permanently Delete selected items?")) { indexes.forEach(i => trashHistory.splice(i, 1)); saveData(); exitSelectionMode(); }
-            } else if (activeSelectMode === 'customer') {
-                if(confirm("Permanently Delete selected customers? (Sales history will not be deleted)")) { indexes.forEach(i => customers.splice(i, 1)); saveData(); exitSelectionMode(); }
             }
         }
+
         function restoreSelectedItems() {
             if(selectedIndexes.size === 0) return;
             let indexes = Array.from(selectedIndexes).sort((a,b) => b-a);
             if(confirm("Restore selected invoices?")) { indexes.forEach(i => { salesHistory.push(trashHistory[i]); trashHistory.splice(i, 1); }); saveData(); exitSelectionMode(); }
         }
 
-        // --- BARCODE SCANNER LOGIC ---
-        let html5QrCode = null;
-        let activeScannerMode = '';
-        let currentFacingMode = "environment"; 
-        let isFlashlightOn = false;
-        let candidateText = "";
-        let candidateCount = 0;
-        let isScanningActive = false;
-
-        function openScanner(mode) {
-            activeScannerMode = mode; 
-            isFlashlightOn = false;
-            candidateText = "";
-            candidateCount = 0;
-            isScanningActive = true;
-            
-            document.getElementById('customScannerModal').style.display = 'flex';
-            
-            setTimeout(() => {
-                if(!html5QrCode) {
-                    html5QrCode = new Html5Qrcode("reader", {
-                        formatsToSupport: [ 
-                            Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.CODE_128,
-                            Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.EAN_8, Html5QrcodeSupportedFormats.QR_CODE
-                        ],
-                        verbose: false
-                    });
-                }
-                
-                const config = {
-                    fps: 15,
-                    qrbox: (viewfinderWidth, viewfinderHeight) => {
-                        const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-                        return { width: Math.floor(minEdge * 0.85), height: Math.floor(minEdge * 0.5) };
-                    },
-                    aspectRatio: 1.333334
-                };
-
-                html5QrCode.start({ facingMode: currentFacingMode }, config, onScanSuccess, (err)=>{})
-                .catch(err => {
-                    alert("Camera permission required.");
-                    closeScanner();
-                });
-            }, 50);
-        }
-
-        async function toggleFlashlight() {
-            if (html5QrCode && html5QrCode.getState() === 2) { 
-                isFlashlightOn = !isFlashlightOn;
-                await html5QrCode.applyVideoConstraints({ advanced: [{ torch: isFlashlightOn }] }).catch(e=>alert("Flashlight not supported."));
-            }
-        }
-
-        function flipCamera() {
-            if (html5QrCode && html5QrCode.getState() === 2) {
-                html5QrCode.stop().then(() => { 
-                    currentFacingMode = (currentFacingMode === "environment") ? "user" : "environment"; 
-                    openScanner(activeScannerMode); 
-                });
-            }
-        }
-
-        function onScanSuccess(decodedText) {
-            if (!isScanningActive || !decodedText) return;
-
-            if (decodedText === candidateText) {
-                candidateCount++;
-            } else {
-                candidateText = decodedText;
-                candidateCount = 1;
-                return;
-            }
-
-            if (candidateCount >= 2) {
-                isScanningActive = false;
-                try { 
-                    const ctx = new (window.AudioContext || window.webkitAudioContext)(); 
-                    const osc = ctx.createOscillator(); 
-                    osc.type = 'sine'; 
-                    osc.frequency.setValueAtTime(1000, ctx.currentTime); 
-                    osc.connect(ctx.destination); 
-                    osc.start(); 
-                    osc.stop(ctx.currentTime + 0.1); 
-                } catch(e){}
-                
-                const verifiedCode = decodedText.trim();
-                closeScanner();
-                
-                if(activeScannerMode === 'product') {
-                    document.getElementById('pBarcode').value = verifiedCode;
-                } else if(activeScannerMode === 'sell') {
-                    const product = products.find(p => p.barcode && p.barcode.trim() === verifiedCode);
-                    if(product) { 
-                        addToCart(product); 
-                    } else { 
-                        alert("Barcode read: " + verifiedCode + "\nNo product found in directory with this barcode."); 
-                    }
-                }
-            }
-        }
-
-        function closeScanner() {
-            isScanningActive = false;
-            if(html5QrCode && html5QrCode.getState() === 2) {
-                html5QrCode.stop().then(() => html5QrCode.clear()).catch(()=>{});
-            }
-            document.getElementById('customScannerModal').style.display = 'none';
-        }
-
-        // --- IN-APP NATIVE PHOTO CAMERA ---
-        let photoStream = null;
-        let photoFacingMode = 'environment';
-        let isPhotoFlashlightOn = false;
-
-        async function openPhotoCamera() {
-            document.getElementById('photoCameraModal').style.display = 'flex';
-            try {
-                if (photoStream) { photoStream.getTracks().forEach(t => t.stop()); }
-                photoStream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { facingMode: photoFacingMode } 
-                });
-                const videoEl = document.getElementById('photoVideo');
-                videoEl.srcObject = photoStream;
-                videoEl.play().catch(e => console.log("Auto-play prevented", e)); 
-            } catch(e) {
-                alert("Camera access denied! Please grant permission.");
-                closePhotoCamera();
-            }
-        }
-
-        function closePhotoCamera() {
-            if(photoStream) { photoStream.getTracks().forEach(t => t.stop()); photoStream = null; }
-            document.getElementById('photoCameraModal').style.display = 'none';
-        }
-
-        function flipPhotoCamera() {
-            photoFacingMode = (photoFacingMode === 'environment') ? 'user' : 'environment';
-            openPhotoCamera();
-        }
-
-        async function togglePhotoFlashlight() {
-            if(photoStream) {
-                const track = photoStream.getVideoTracks()[0];
-                const capabilities = track.getCapabilities();
-                if (capabilities.torch) {
-                    isPhotoFlashlightOn = !isPhotoFlashlightOn;
-                    try {
-                        await track.applyConstraints({
-                            advanced: [{ torch: isPhotoFlashlightOn }]
-                        });
-                    } catch (e) {
-                        alert("Flashlight could not be turned on.");
-                    }
-                } else {
-                    alert("Flashlight not supported on this device/camera.");
-                }
-            }
-        }
-
-        function capturePhoto() {
-            const video = document.getElementById('photoVideo');
-            if(!video.videoWidth) return;
-            const canvas = document.createElement('canvas');
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            canvas.getContext('2d').drawImage(video, 0, 0);
-            
-            const rawDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-            processImageTo3x4(rawDataUrl);
-            closePhotoCamera();
-        }
-
-        function processImageTo3x4(imgSrc) {
-            const img = new Image();
-            img.onload = function() {
-                const canvas = document.createElement('canvas');
-                const targetAspect = 3 / 4; 
-                
-                let sWidth = img.width;
-                let sHeight = img.height;
-                
-                if (sWidth / sHeight > targetAspect) {
-                    sWidth = sHeight * targetAspect; 
-                } else {
-                    sHeight = sWidth / targetAspect; 
-                }
-                
-                const sx = (img.width - sWidth) / 2;
-                const sy = (img.height - sHeight) / 2;
-                
-                canvas.width = 150; 
-                canvas.height = 200;
-                
-                canvas.getContext('2d').drawImage(img, sx, sy, sWidth, sHeight, 0, 0, 150, 200);
-                base64ImageString = canvas.toDataURL('image/jpeg', 0.6);
-                
-                document.getElementById('pImgFallback').style.display = 'none';
-                const preview = document.getElementById('pImgPreview');
-                preview.src = base64ImageString;
-                preview.style.display = 'block';
-            };
-            img.src = imgSrc;
-        }
-
-        function handleImageUpload(e) {
-            const file = e.target.files[0]; if(!file) return; 
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                processImageTo3x4(event.target.result); 
-            }; 
-            reader.readAsDataURL(file);
-        }
-
+        // --- NEW SALE & DIRECT ENTRY ---
         function openNewSale() {
-            cart = []; activeEditInvoiceIndex = -1; editingFinalPriceIndex = -1;
+            cart = []; activeEditInvoiceIndex = -1; 
             document.getElementById('sellTitle').innerText = "New Sale";
             document.getElementById('custName').value = ''; document.getElementById('custPhone').value = ''; 
-            document.getElementById('receivedAmt').value = ''; 
-            loadSavedUpiToInput();
-            
+            document.getElementById('receivedAmt').value = ''; document.getElementById('upiId').value = '';
             document.getElementById('searchProductGroup').style.display = 'flex';
-            document.getElementById('btnDirectEntry').style.display = 'none';
-            
             updateCart(); showSection('addSell');
         }
 
         function openAddCreditDirect() {
-            cart = []; activeEditInvoiceIndex = -1; editingFinalPriceIndex = -1;
-            document.getElementById('sellTitle').innerText = "New Credit Sale";
+            cart = [{ name: "Direct Entry Amount", qty: 1, cartPrice: 0 }];
+            activeEditInvoiceIndex = -1;
+            document.getElementById('sellTitle').innerText = "Direct Entry";
             document.getElementById('custName').value = ''; document.getElementById('custPhone').value = ''; 
-            document.getElementById('receivedAmt').value = ''; 
-            loadSavedUpiToInput();
-            
-            document.getElementById('searchProductGroup').style.display = 'flex'; 
-            document.getElementById('btnDirectEntry').style.display = 'block'; 
-            
+            document.getElementById('receivedAmt').value = ''; document.getElementById('upiId').value = '';
+            document.getElementById('searchProductGroup').style.display = 'none'; 
             updateCart(); showSection('addSell');
-        }
-
-        function addDirectAmountItem() {
-            cart.push({ name: "Direct Entry Amount", qty: 1, cartPrice: 0 });
-            updateCart();
         }
 
         function directEditInvoice(index, e) {
             stopProp(e); closeAllOptions();
             const inv = salesHistory[index];
-            activeEditInvoiceIndex = index; 
-            editingFinalPriceIndex = -1;
-            cart = inv.items.map(it => ({ ...it }));
+            activeEditInvoiceIndex = index; // Flag for overwrite
+            cart = [...inv.items];
+            
             document.getElementById('sellTitle').innerText = "Edit Sale";
             document.getElementById('custName').value = inv.custName === "Walk-in Customer" ? "" : inv.custName; 
             document.getElementById('custPhone').value = inv.custPhone || '';
             document.getElementById('receivedAmt').value = inv.received || '';
-            loadSavedUpiToInput(inv.upi || savedUpiId);
+            document.getElementById('upiId').value = inv.upi || '';
             
-            document.getElementById('searchProductGroup').style.display = 'flex';
-            document.getElementById('btnDirectEntry').style.display = inv.status === "CREDIT" ? 'block' : 'none';
-            
+            document.getElementById('searchProductGroup').style.display = (cart.length===1 && cart[0].name==="Direct Entry Amount") ? 'none' : 'flex';
             updateCart(); showSection('addSell');
         }
 
-        function directEditProduct(index, e) { stopProp(e); closeOptionsFix(); editP(index); }
+        function directEditProduct(index, e) {
+            stopProp(e); closeOptionsFix();
+            editP(index);
+        }
 
+        // Image Helper
         function getProductImgHtml(imgSrc, sizeCls="card-img") {
-            if(imgSrc && imgSrc.startsWith('data:image')) return `<img src="${imgSrc}" class="${sizeCls}" loading="lazy" decoding="async">`;
+            if(imgSrc && imgSrc.startsWith('data:image')) return `<img src="${imgSrc}" class="${sizeCls}">`;
             return `<div class="fallback-icon ${sizeCls}"><i class="fas fa-box-open"></i></div>`;
         }
 
-        function openAddProductMode(fromAddSell = false) {
-            returnToAddSell = !!fromAddSell;
-            document.getElementById('productModalTitle').innerText = fromAddSell ? "Quick Add Product" : "Add Product"; 
-            document.getElementById('editIndex').value = "-1";
+        function handleImageUpload(e) {
+            const file = e.target.files[0]; if(!file) return; const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image(); img.onload = function() {
+                    const canvas = document.createElement('canvas'); const size = 150;
+                    canvas.width = size; canvas.height = size; const minRatio = Math.min(img.width, img.height);
+                    canvas.getContext('2d').drawImage(img, (img.width - minRatio) / 2, (img.height - minRatio) / 2, minRatio, minRatio, 0, 0, size, size);
+                    base64ImageString = canvas.toDataURL('image/jpeg', 0.6); 
+                    document.getElementById('pImgFallback').style.display = 'none';
+                    document.getElementById('pImgPreview').src = base64ImageString; document.getElementById('pImgPreview').style.display = 'block';
+                }; img.src = event.target.result;
+            }; reader.readAsDataURL(file);
+        }
+
+        // --- PRODUCT LOGIC ---
+        function openAddProductMode() {
+            document.getElementById('productModalTitle').innerText = "Add Product"; document.getElementById('editIndex').value = "-1";
             document.getElementById('pBarcode').value = ''; document.getElementById('pName').value = ''; document.getElementById('pPrice').value = '';
             base64ImageString = ""; document.getElementById('pImgFallback').style.display = 'flex'; document.getElementById('pImgPreview').style.display = 'none';
             showSection('addProductModal');
         }
-
-        function closeAddProductModal() {
-            if (returnToAddSell) {
-                returnToAddSell = false;
-                showSection('addSell');
-            } else {
-                showSection('products');
-            }
-        }
-
         function saveProduct() {
-            const barcode = document.getElementById('pBarcode').value.trim(); 
-            const name = document.getElementById('pName').value.trim(); 
-            const price = parseFloat(document.getElementById('pPrice').value);
+            const barcode = document.getElementById('pBarcode').value; const name = document.getElementById('pName').value.trim(); const price = parseFloat(document.getElementById('pPrice').value);
             const editIndex = parseInt(document.getElementById('editIndex').value);
-            
-            if(!name || isNaN(price)) { 
-                alert("Enter valid Name and Price"); 
-                return; 
-            }
-
-            const isNameDuplicate = products.some((p, idx) => idx !== editIndex && p.name.trim().toLowerCase() === name.toLowerCase());
-            if(isNameDuplicate) {
-                alert("This product name already exists! Please use a unique name.");
-                return;
-            }
-
-            if(barcode) {
-                const isBarcodeDuplicate = products.some((p, idx) => idx !== editIndex && p.barcode && p.barcode.trim().toLowerCase() === barcode.toLowerCase());
-                if(isBarcodeDuplicate) {
-                    alert("This barcode is already assigned to another product!");
-                    return;
-                }
-            }
-
+            if(!name || isNaN(price)) { alert("Enter valid Name and Price"); return; }
             const pData = { barcode, name, price, image: base64ImageString };
             if(editIndex > -1) products[editIndex] = pData; else products.push(pData);
-            
-            saveData(true); 
-            refreshActiveView();
-
-            if (returnToAddSell) {
-                returnToAddSell = false;
-                addToCart(pData);
-                showSection('addSell');
-                showSuccessOverlay("Product Added to Bill!", false);
-            } else {
-                showSection('products');
-                showSuccessOverlay("Product Added Successfully!", false);
-            }
+            saveData(); renderProducts(); showSection('products');
         }
-
-        // --- LAG-FREE PROGRESSIVE PRODUCTS RENDERER ---
-        let productDisplayLimit = 30;
-        let filteredProductsCache = [];
-        let productSearchTimer = null;
-
-        function onProductSearchInput() {
-            clearTimeout(productSearchTimer);
-            productSearchTimer = setTimeout(() => {
-                productDisplayLimit = 30;
-                renderProducts(false);
-            }, 90);
+        function renderProducts() {
+            const list = document.getElementById('productList'); const q = document.getElementById('searchDirProduct').value.toLowerCase();
+            let filtered = [...products].sort((a,b) => a.name.localeCompare(b.name)).filter(p => p.name.toLowerCase().includes(q));
+            list.innerHTML = filtered.length === 0 ? '<p style="text-align:center;">No products.</p>' : '';
+            filtered.forEach(p => {
+                const idx = products.indexOf(p); const isSelected = selectedIndexes.has(idx) ? 'selected-card' : '';
+                list.innerHTML += `
+                <div class="card ${isSelected}" onmousedown="handleStartPress('product', ${idx})" onmouseup="handleEndPress()" ontouchstart="handleStartPress('product', ${idx})" ontouchend="handleEndPress()" onclick="handleItemClick('product', ${idx}, event)">
+                    ${getProductImgHtml(p.image)}
+                    <div class="card-content">
+                        <h4 style="font-size:14px;">${p.name}</h4><p style="font-size:11px;color:gray;">Code: ${p.barcode||'N/A'}</p><h4 style="color:var(--primary-red);">₹${p.price.toFixed(2)}</h4>
+                    </div>
+                    
+                    <!-- FULL COVERAGE POPUP MENU FOR PRODUCT -->
+                    <div class="card-opts" id="opts-product-${idx}" onclick="stopProp(event)">
+                        <button class="opt-btn" style="color:#0077b6;" onclick="directEditProduct(${idx}, event)"><i class="fas fa-edit"></i></button>
+                        <button class="opt-btn" style="color:var(--primary-red);" onclick="startSelection('product', ${idx}, event)"><i class="fas fa-check-square"></i></button>
+                        <button class="opt-btn" style="color:#333;" onclick="closeOptionsFix(event)"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>`;
+            });
         }
-
-        function buildProductCardHtml(p, idx) {
-            const isSelected = selectedIndexes.has(idx) ? 'selected-card' : '';
-            return `
-            <div class="card product-card ${isSelected}" onmousedown="handleStartPress('product', ${idx})" onmouseleave="handleEndPress()" onmouseup="handleEndPress()" ontouchstart="handleStartPress('product', ${idx})" ontouchmove="handleEndPress()" ontouchend="handleEndPress()" onclick="handleItemClick('product', ${idx}, event)">
-                ${getProductImgHtml(p.image)}
-                <div class="card-content">
-                    <h4 style="font-size:14px;">${p.name}</h4><p style="font-size:11px;color:rgba(255,255,255,0.72);">Code: ${p.barcode||'N/A'}</p><h4 style="color:#ffffff;">₹${p.price.toFixed(2)}</h4>
-                </div>
-                
-                <div class="card-opts" id="opts-product-${idx}" onclick="stopProp(event)">
-                    <button class="opt-btn" style="color:#ffffff;" onclick="directEditProduct(${idx}, event)"><i class="fas fa-edit"></i></button>
-                    <button class="opt-btn" style="color:var(--primary-red);" onclick="startSelection('product', ${idx}, event)"><i class="fas fa-check-square"></i></button>
-                    <button class="opt-btn" style="color:#e2e8f0;" onclick="closeOptionsFix(event)"><i class="fas fa-times"></i></button>
-                </div>
-            </div>`;
-        }
-
-        function renderProducts(keepLimit = false) {
-            const list = document.getElementById('productList');
-            const q = document.getElementById('searchDirProduct').value.toLowerCase();
-            if (!keepLimit) productDisplayLimit = 30;
-
-            filteredProductsCache = products
-                .map((p, idx) => ({ p, idx }))
-                .filter(item => item.p.name.toLowerCase().includes(q))
-                .sort((a, b) => a.p.name.localeCompare(b.p.name));
-
-            let countDisp = document.getElementById('productCountDisplay');
-            if(countDisp) countDisp.innerText = filteredProductsCache.length;
-
-            if (filteredProductsCache.length === 0) {
-                list.innerHTML = '<p style="text-align:center; color:rgba(255,255,255,0.8);">No products.</p>';
-                return;
-            }
-
-            const slice = filteredProductsCache.slice(0, productDisplayLimit);
-            let html = '';
-            for (let i = 0; i < slice.length; i++) {
-                html += buildProductCardHtml(slice[i].p, slice[i].idx);
-            }
-            list.innerHTML = html;
-        }
-
-        function loadMoreProductsOnScroll() {
-            const prodSec = document.getElementById('products');
-            if (!prodSec || !prodSec.classList.contains('active')) return;
-            if (productDisplayLimit >= filteredProductsCache.length) return;
-            if ((window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 450)) {
-                const start = productDisplayLimit;
-                productDisplayLimit += 30;
-                const nextSlice = filteredProductsCache.slice(start, productDisplayLimit);
-                if (nextSlice.length > 0) {
-                    const list = document.getElementById('productList');
-                    let html = '';
-                    for (let i = 0; i < nextSlice.length; i++) {
-                        html += buildProductCardHtml(nextSlice[i].p, nextSlice[i].idx);
-                    }
-                    list.insertAdjacentHTML('beforeend', html);
-                }
-            }
-        }
-        window.addEventListener('scroll', loadMoreProductsOnScroll, { passive: true });
-
         function editP(index) {
-            returnToAddSell = false;
             const p = products[index]; document.getElementById('editIndex').value = index; document.getElementById('productModalTitle').innerText = "Edit Product";
             document.getElementById('pName').value = p.name; document.getElementById('pPrice').value = p.price; document.getElementById('pBarcode').value = p.barcode || '';
             base64ImageString = p.image || ""; 
@@ -2142,192 +873,111 @@
             showSection('addProductModal');
         }
 
-        window.addSuggestedProduct = function(idx) {
-            addToCart(products[idx]);
-            document.getElementById('searchProduct').value=''; 
-            document.getElementById('suggestions').style.display='none'; 
-        }
-
-        function showProductSuggestions(q) {
+        // --- CART LOGIC ---
+        function showSuggestions(q) {
             const box = document.getElementById('suggestions'); box.innerHTML = '';
             if(!q) { box.style.display = 'none'; return; }
             let matches = products.filter(p => p.name.toLowerCase().includes(q.toLowerCase()));
             if(matches.length > 0) {
                 box.style.display = 'block';
-                let html = '';
-                matches.forEach(p => { 
-                    let idx = products.indexOf(p);
-                    html += `<div class="suggestion-item" onclick="addSuggestedProduct(${idx})">${getProductImgHtml(p.image, 'card-img')} <span style="margin-left:6px;">${p.name} - ₹${p.price}</span></div>`; 
-                });
-                box.innerHTML = html;
+                matches.forEach(p => { box.innerHTML += `<div class="suggestion-item" onclick='addToCart(${JSON.stringify(p)})'>${getProductImgHtml(p.image, '')} <span style="margin-left:10px;">${p.name} - ₹${p.price}</span></div>`; });
             } else box.style.display = 'none';
         }
-
         function addToCart(p) {
             const existing = cart.find(item => item.name === p.name);
             if(existing) existing.qty += 1; else cart.push({ ...p, cartPrice: p.price, qty: 1 });
-            updateCart();
+            document.getElementById('searchProduct').value=''; document.getElementById('suggestions').style.display='none'; updateCart();
         }
         function customQty(index, val) { const newQty = parseInt(val); if(newQty > 0) { cart[index].qty = newQty; updateCart(); } }
         function customPrice(index, val) { const newPrice = parseFloat(val); if(!isNaN(newPrice) && newPrice >= 0) { cart[index].cartPrice = newPrice; updateCart(); } }
-
-        function startEditFinalPrice(index) {
-            editingFinalPriceIndex = index;
-            updateCart();
-            setTimeout(() => {
-                const el = document.getElementById(`customTotalInput_${index}`);
-                if (el) { el.focus(); el.select(); }
-            }, 30);
-        }
-
-        function saveCustomFinalPrice(index) {
-            const el = document.getElementById(`customTotalInput_${index}`);
-            if (!el) return;
-            const raw = el.value.trim();
-            if (raw === '') {
-                delete cart[index].customTotal;
-            } else {
-                const parsed = parseFloat(raw);
-                if (!isNaN(parsed) && parsed >= 0) {
-                    cart[index].customTotal = parsed;
-                }
-            }
-            editingFinalPriceIndex = -1;
-            updateCart();
-        }
-
-        function resetCustomFinalPrice(index) {
-            delete cart[index].customTotal;
-            editingFinalPriceIndex = -1;
-            updateCart();
-        }
         
         function updateCart() {
             const list = document.getElementById('cartList'); totalAmount = 0;
             if(cart.length === 0) { list.innerHTML = '<p style="text-align:center;padding:20px;">Cart is empty.</p>'; document.getElementById('cartTotal').innerText="0.00"; calculateDue(); return; }
-            let html = '';
+            list.innerHTML = '';
             cart.forEach((item, i) => {
-                const subtotal = getItemTotal(item);
-                const isManualTotal = item.customTotal !== undefined && item.customTotal !== null && !isNaN(item.customTotal);
-                totalAmount += subtotal;
-
-                let finalPriceHtml = '';
-                if (editingFinalPriceIndex === i) {
-                    finalPriceHtml = `
-                        <div style="display:flex; align-items:center; gap:4px;">
-                            <span style="font-size:13px; color:#fff;">₹</span>
-                            <input type="number" id="customTotalInput_${i}" value="${subtotal}" style="width:74px; height:32px; margin:0; padding:2px 6px; text-align:right; font-weight:700;" onkeydown="if(event.key==='Enter') saveCustomFinalPrice(${i})">
-                            <button type="button" class="mini-glass-btn" onclick="saveCustomFinalPrice(${i})" title="Apply Final Price" style="color:var(--green-paid);"><i class="fas fa-check"></i></button>
-                            ${isManualTotal ? `<button type="button" class="mini-glass-btn" onclick="resetCustomFinalPrice(${i})" title="Reset to Normal"><i class="fas fa-undo"></i></button>` : ''}
-                        </div>`;
-                } else {
-                    finalPriceHtml = `
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <div style="font-weight:700; color:${isManualTotal ? '#fef08a' : '#ffffff'};">₹${subtotal.toFixed(2)}</div>
-                            <button type="button" class="mini-glass-btn" onclick="startEditFinalPrice(${i})" title="Edit Final Price"><i class="fas fa-pen"></i></button>
-                        </div>`;
-                }
-
-                html += `<div style="padding:10px; border-radius:10px; margin-bottom:8px;">
-                    <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:600;"><span>${i+1}. ${item.name}</span> <i class="fas fa-times" style="color:var(--primary-red); cursor:pointer;" onclick="if(editingFinalPriceIndex===${i}) editingFinalPriceIndex=-1; cart.splice(${i},1); updateCart();"></i></div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                const subtotal = item.cartPrice * item.qty; totalAmount += subtotal;
+                list.innerHTML += `<div style="background:#fff; padding:10px; border-radius:6px; margin-bottom:8px; border-left:4px solid var(--primary-red); box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:600;"><span>${i+1}. ${item.name}</span> <i class="fas fa-times" style="color:red; cursor:pointer;" onclick="cart.splice(${i},1); updateCart();"></i></div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
                         <div style="display:flex; gap:5px; align-items:center;">
-                            <input type="number" value="${item.qty}" onchange="customQty(${i}, this.value)" style="width:48px; height:32px; text-align:center; margin:0; padding:2px;">
-                            <span style="color:rgba(255,255,255,0.75);">x ₹</span>
-                            <input type="number" value="${item.cartPrice}" onchange="customPrice(${i}, this.value)" style="width:62px; height:32px; margin:0; padding:2px;">
+                            <input type="number" value="${item.qty}" onchange="customQty(${i}, this.value)" style="width:45px; height:30px; text-align:center; margin:0; padding:2px;">
+                            <span style="color:gray;">x ₹</span>
+                            <input type="number" value="${item.cartPrice}" onchange="customPrice(${i}, this.value)" style="width:60px; height:30px; margin:0; padding:2px;">
                         </div>
-                        ${finalPriceHtml}
+                        <div style="font-weight:700; color:var(--primary-red);">₹${subtotal.toFixed(2)}</div>
                     </div>
                 </div>`;
             });
-            list.innerHTML = html;
             document.getElementById('cartTotal').innerText = totalAmount.toFixed(2); calculateDue();
         }
-
         function calculateDue() {
             let rec = parseFloat(document.getElementById('receivedAmt').value) || 0;
             let due = totalAmount - rec; document.getElementById('dueAmt').innerText = (due > 0 ? due : 0).toFixed(2);
         }
 
+        // --- INVOICE GENERATION & SAVING ---
         function generateInvoice(isHistory, hData = null) {
             if(!isHistory && cart.length === 0) { alert("Cart is empty!"); return; }
-            
-            let cName = document.getElementById('custName').value.trim() || "Walk-in Customer";
-            let cPhone = document.getElementById('custPhone').value.trim();
-
-            if(!isHistory) {
-                if(cPhone) {
-                    let existingWithPhone = customers.find(c => c.phone === cPhone);
-                    if(existingWithPhone && existingWithPhone.name.toLowerCase() !== cName.toLowerCase()) {
-                        alert("⚠️ Error: This phone number is already registered to customer '" + existingWithPhone.name + "'.\nDuplicate numbers are not allowed.");
-                        return;
-                    }
-                }
-            }
-
             let rec = isHistory ? hData.received : (parseFloat(document.getElementById('receivedAmt').value) || 0);
-            let upi = isHistory ? hData.upi : document.getElementById('upiId').value.trim();
-            if (!isHistory && upi && upi !== savedUpiId) {
-                savedUpiId = upi;
-                localStorage.setItem('bs_saved_upi', savedUpiId);
-                loadSavedUpiToInput(savedUpiId);
-            }
+            let upi = isHistory ? hData.upi : document.getElementById('upiId').value;
             let total = isHistory ? hData.total : totalAmount;
             let due = total - rec; due = due > 0 ? due : 0; let status = due > 0 ? 'CREDIT' : 'PAID';
 
-            const invNumber = isHistory ? hData.invNo : getNextInvoiceNo();
-
             const data = isHistory ? hData : {
-                custName: cName, custPhone: cPhone,
-                upi: upi, date: new Date().toLocaleString(), invNo: invNumber,
-                items: cart.map(it => ({ ...it })), total, received: rec, due, status
+                custName: document.getElementById('custName').value || "Walk-in Customer", custPhone: document.getElementById('custPhone').value,
+                upi: upi, date: new Date().toLocaleString(), invNo: "BS-" + Math.floor(Math.random() * 99999),
+                items: [...cart], total, received: rec, due, status
             };
-            prepareInvoiceDOM(data);
+            document.getElementById('invCustName').innerText = data.custName; document.getElementById('invCustPhone').innerText = data.custPhone;
+            document.getElementById('invDate').innerText = data.date; document.getElementById('invNo').innerText = data.invNo;
+            
+            let tbody = ''; data.items.forEach(p => { tbody += `<tr><td>${p.name}</td><td>${p.qty}</td><td>₹${p.cartPrice}</td><td>₹${p.qty * p.cartPrice}</td></tr>`; });
+            document.getElementById('invoiceTableBody').innerHTML = tbody;
+            document.getElementById('invTotal').innerText = data.total.toFixed(2); document.getElementById('invReceived').innerText = data.received.toFixed(2); document.getElementById('invDue').innerText = data.due.toFixed(2);
+            
+            const wm = document.getElementById('invWatermark'); wm.innerText = data.status; wm.className = `watermark ${data.status === 'PAID' ? 'wm-paid' : 'wm-credit'}`;
+            
+            const qrBox = document.getElementById('qrContainer');
+            if(data.upi) {
+                qrBox.style.display = 'block'; document.getElementById('qrcode').innerHTML = ""; 
+                new QRCode(document.getElementById("qrcode"), { text: `upi://pay?pa=${data.upi}&pn=BholanathStore&am=${data.total}&cu=INR`, width: 100, height: 100 });
+            } else { qrBox.style.display = 'none'; }
 
-            let saveBtn = document.getElementById('saveInvoiceBtn');
-            saveBtn.style.display = isHistory ? 'none' : 'block';
-            saveBtn.dataset.origDisplay = saveBtn.style.display;
-
-            document.getElementById('bottomNav').style.display = 'none'; 
-            document.getElementById('invoiceModal').style.display = 'block'; 
-            document.getElementById('invoiceModal').scrollTop = 0;
+            document.getElementById('saveInvoiceBtn').style.display = isHistory ? 'none' : 'block';
+            currentInvoiceData = data; 
+            document.getElementById('bottomNav').style.display = 'none'; document.getElementById('invoiceModal').style.display = 'block'; document.getElementById('invoiceModal').scrollTop = 0;
         }
 
         function saveAndCloseInvoice() {
             if (activeEditInvoiceIndex > -1) {
                 salesHistory[activeEditInvoiceIndex] = currentInvoiceData;
                 activeEditInvoiceIndex = -1;
-            } else { 
-                salesHistory.push(currentInvoiceData); 
-                
-                let cName = currentInvoiceData.custName;
-                let cPhone = currentInvoiceData.custPhone;
-                if(cName !== "Walk-in Customer") {
-                    let existingCust = customers.find(c => c.name.toLowerCase() === cName.toLowerCase());
-                    if(existingCust) {
-                        if(cPhone && !existingCust.phone) existingCust.phone = cPhone;
-                    } else {
-                        customers.push({ name: cName, phone: cPhone });
-                    }
-                }
-            }
-            saveData(); 
-            
-            document.getElementById('invoiceModal').style.display='none'; 
-            document.getElementById('bottomNav').style.display='flex';
-            showSection('home');
-            
-            showSuccessOverlay("Payment Successful!", true); 
-
-            cart = []; editingFinalPriceIndex = -1;
-            document.getElementById('custName').value = ''; document.getElementById('custPhone').value = ''; 
-            document.getElementById('receivedAmt').value = ''; 
-            loadSavedUpiToInput();
-            updateCart();
+            } else { salesHistory.push(currentInvoiceData); }
+            saveData(); closeInvoiceUI(); openNewSale(); showSection('home');
         }
-
         function closeInvoiceUI() { document.getElementById('invoiceModal').style.display='none'; document.getElementById('bottomNav').style.display='flex'; }
 
+        // DIRECT ACTIONS FROM POPUP
+        function directDownloadPDF(index, e) {
+            stopProp(e); closeAllOptions();
+            generateInvoice(true, salesHistory[index]);
+            document.getElementById('invoiceModal').style.visibility = 'hidden';
+            html2pdf().set({margin:0.2, filename:`Inv_${salesHistory[index].invNo}.pdf`, image:{type:'jpeg',quality:1}, html2canvas:{scale:2,scrollY:0}}).from(document.getElementById('printArea')).save().then(() => {
+                document.getElementById('invoiceModal').style.display = 'none';
+                document.getElementById('invoiceModal').style.visibility = 'visible';
+                document.getElementById('bottomNav').style.display = 'flex';
+            });
+        }
+        
+        function directWhatsappShare(isTrash, index, e) {
+            stopProp(e); closeAllOptions();
+            let inv = isTrash ? trashHistory[index] : salesHistory[index];
+            let text = `*Bholanath Store*\nInv: ${inv.invNo}\nStatus: *${inv.status}*\nTotal: ₹${inv.total}\nDue: ₹${inv.due}`;
+            window.open(`https://wa.me/${inv.custPhone?`91${inv.custPhone}`:''}?text=${encodeURIComponent(text)}`);
+        }
+
+        // --- HISTORY & TRASH RENDER ---
         function switchTab(tab) { currentTab = tab; exitSelectionMode(); document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); document.getElementById('tab-' + tab).classList.add('active'); renderHistory(); }
 
         function renderHistory() {
@@ -2337,38 +987,32 @@
             if(currentTab === 'credit') filtered = filtered.filter(s => s.status === 'CREDIT');
             filtered = filtered.filter(s => s.custName.toLowerCase().includes(q) || s.invNo.toLowerCase().includes(q) || s.date.toLowerCase().includes(q));
 
-            let countDisp = document.getElementById('invoiceCountDisplay');
-            if(countDisp) countDisp.innerText = filtered.length;
-
-            if (filtered.length === 0) {
-                list.innerHTML = '<p style="text-align:center; color:rgba(255,255,255,0.8);">No records.</p>';
-                return;
-            }
-            
-            let html = '';
+            list.innerHTML = filtered.length === 0 ? '<p style="text-align:center;">No records.</p>' : '';
             filtered.forEach((sale) => {
                 const realIndex = salesHistory.indexOf(sale);
                 const isSelected = selectedIndexes.has(realIndex) ? 'selected-card' : '';
                 
-                html += `
-                <div class="card ${isSelected}" style="border-left:3px solid ${sale.status==='PAID' ? 'var(--green-paid)' : 'var(--primary-red)'}; cursor:pointer;"
-                     onmousedown="handleStartPress('history', ${realIndex})" onmouseleave="handleEndPress()" onmouseup="handleEndPress()" ontouchstart="handleStartPress('history', ${realIndex})" ontouchmove="handleEndPress()" ontouchend="handleEndPress()" onclick="handleItemClick('history', ${realIndex}, event)">
+                let html = `
+                <div class="card ${isSelected}" style="border-left:4px solid ${sale.status==='PAID' ? 'var(--green-paid)' : 'var(--primary-red)'}; cursor:pointer;"
+                     onmousedown="handleStartPress('history', ${realIndex})" onmouseup="handleEndPress()" ontouchstart="handleStartPress('history', ${realIndex})" ontouchend="handleEndPress()" onclick="handleItemClick('history', ${realIndex}, event)">
                     <div class="card-content">
                         <h4>${sale.custName} <span class="badge ${sale.status==='PAID' ? 'bg-paid' : 'bg-credit'}">${sale.status}</span></h4>
-                        <p style="font-size:11px;color:rgba(255,255,255,0.72);">${sale.date} | ${sale.invNo}</p>
-                        <h4 style="font-size:14px; margin-top:3px;">Tot: ₹${sale.total} | <span style="color:var(--primary-red);">Due: ₹${sale.due}</span></h4>
+                        <p style="font-size:11px;color:gray;">${sale.date} | ${sale.invNo}</p>
+                        <h4 style="font-size:14px; margin-top:3px;">Tot: ₹${sale.total} | <span style="color:red;">Due: ₹${sale.due}</span></h4>
                     </div>
                     
+                    <!-- FULL COVERAGE POPUP MENU -->
                     <div class="card-opts" id="opts-history-${realIndex}" onclick="stopProp(event)">
-                        <button class="opt-btn" style="color:#ffffff;" onclick="directEditInvoice(${realIndex}, event)" title="Edit"><i class="fas fa-edit"></i></button>
-                        <button class="opt-btn" style="color:var(--primary-red);" onclick="startSelection('history', ${realIndex}, event)" title="Select"><i class="fas fa-check-square"></i></button>
-                        <button class="opt-btn" style="color:#e2e8f0;" onclick="closeOptionsFix(event)" title="Close"><i class="fas fa-times"></i></button>
+                        <button class="opt-btn" style="color:#0077b6;" onclick="directEditInvoice(${realIndex}, event)"><i class="fas fa-edit"></i></button>
+                        <button class="opt-btn" style="color:#25D366;" onclick="directWhatsappShare(false, ${realIndex}, event)"><i class="fab fa-whatsapp"></i></button>
+                        <button class="opt-btn" style="color:var(--green-paid);" onclick="directDownloadPDF(${realIndex}, event)"><i class="fas fa-download"></i></button>
+                        <button class="opt-btn" style="color:var(--primary-red);" onclick="startSelection('history', ${realIndex}, event)"><i class="fas fa-check-square"></i></button>
+                        <button class="opt-btn" style="color:#333;" onclick="closeOptionsFix(event)"><i class="fas fa-times"></i></button>
                     </div>`;
                     
                 if(sale.status === 'CREDIT') { html += `<button onclick="stopProp(event); openCreditPay(${realIndex})" class="btn-green" style="width:auto; padding:8px; pointer-events:auto; z-index:9;"><i class="fas fa-rupee-sign"></i> Pay</button>`; }
-                html += `</div>`; 
+                html += `</div>`; list.innerHTML += html;
             });
-            list.innerHTML = html;
         }
 
         function renderTrash() {
@@ -2376,35 +1020,31 @@
             let filtered = trashHistory.slice().reverse();
             filtered = filtered.filter(s => s.custName.toLowerCase().includes(q) || s.invNo.toLowerCase().includes(q) || s.date.toLowerCase().includes(q));
 
-            if (filtered.length === 0) {
-                list.innerHTML = '<p style="text-align:center; color:rgba(255,255,255,0.8);">Trash is empty.</p>';
-                return;
-            }
-            
-            let html = '';
+            list.innerHTML = filtered.length === 0 ? '<p style="text-align:center;">Trash is empty.</p>' : '';
             filtered.forEach((sale) => {
                 const realIndex = trashHistory.indexOf(sale);
                 const isSelected = selectedIndexes.has(realIndex) ? 'selected-card' : '';
                 
-                html += `
-                <div class="card ${isSelected}" style="border-left:3px solid rgba(255,255,255,0.55); cursor:pointer;"
-                     onmousedown="handleStartPress('trash', ${realIndex})" onmouseleave="handleEndPress()" onmouseup="handleEndPress()" ontouchstart="handleStartPress('trash', ${realIndex})" ontouchmove="handleEndPress()" ontouchend="handleEndPress()" onclick="handleItemClick('trash', ${realIndex}, event)">
+                list.innerHTML += `
+                <div class="card ${isSelected}" style="border-left:4px solid gray; cursor:pointer;"
+                     onmousedown="handleStartPress('trash', ${realIndex})" onmouseup="handleEndPress()" ontouchstart="handleStartPress('trash', ${realIndex})" ontouchend="handleEndPress()" onclick="handleItemClick('trash', ${realIndex}, event)">
                     <div class="card-content">
                         <h4><del>${sale.custName}</del></h4>
-                        <p style="font-size:11px;color:rgba(255,255,255,0.68);">${sale.date} | ${sale.invNo}</p>
-                        <h4 style="font-size:14px; margin-top:3px; color:rgba(255,255,255,0.75);">Tot: ₹${sale.total}</h4>
+                        <p style="font-size:11px;color:gray;">${sale.date} | ${sale.invNo}</p>
+                        <h4 style="font-size:14px; margin-top:3px; color:gray;">Tot: ₹${sale.total}</h4>
                     </div>
                     
+                    <!-- TRASH FULL COVERAGE POPUP MENU -->
                     <div class="card-opts" id="opts-trash-${realIndex}" onclick="stopProp(event)">
                         <button class="opt-btn" style="color:var(--green-paid);" onclick="startSelection('trash', ${realIndex}, event)"><i class="fas fa-undo"></i></button>
                         <button class="opt-btn" style="color:var(--primary-red);" onclick="startSelection('trash', ${realIndex}, event)"><i class="fas fa-check-square"></i></button>
-                        <button class="opt-btn" style="color:#e2e8f0;" onclick="closeOptionsFix(event)"><i class="fas fa-times"></i></button>
+                        <button class="opt-btn" style="color:#333;" onclick="closeOptionsFix(event)"><i class="fas fa-times"></i></button>
                     </div>
                 </div>`;
             });
-            list.innerHTML = html;
         }
 
+        // --- CREDIT PAYMENT ---
         function openCreditPay(index) {
             activeCreditEditIndex = index; const sale = salesHistory[index];
             document.getElementById('cpName').innerText = sale.custName; document.getElementById('cpTotal').innerText = sale.total;
@@ -2415,38 +1055,19 @@
             let newPay = parseFloat(document.getElementById('cpNewPay').value); if(isNaN(newPay) || newPay <= 0) return;
             let sale = salesHistory[activeCreditEditIndex]; sale.received += newPay; sale.due = sale.total - sale.received;
             if(sale.due <= 0) { sale.due = 0; sale.status = 'PAID'; }
-            saveData(); document.getElementById('creditPayModal').style.display = 'none'; 
-            refreshActiveView();
-            showSuccessOverlay("Payment Received Successfully!", false); 
+            saveData(); document.getElementById('creditPayModal').style.display = 'none'; renderHistory();
         }
 
         function updateReports() {
-            let tSale=0, tRec=0, tDue=0; 
-            salesHistory.forEach(s => { tSale+=s.total; tRec+=s.received; tDue+=s.due; });
-            document.getElementById('repTotalSales').innerText = tSale.toFixed(2); 
-            document.getElementById('repReceived').innerText = tRec.toFixed(2); 
-            document.getElementById('repDue').innerText = tDue.toFixed(2);
+            let tSale=0, tRec=0, tDue=0; salesHistory.forEach(s => { tSale+=s.total; tRec+=s.received; tDue+=s.due; });
+            document.getElementById('repTotalSales').innerText = tSale.toFixed(2); document.getElementById('repReceived').innerText = tRec.toFixed(2); document.getElementById('repDue').innerText = tDue.toFixed(2);
         }
 
         function showSection(id) { 
-            if (id !== 'addProductModal') returnToAddSell = false;
             exitSelectionMode(); closeAllOptions();
-            document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); 
-            document.getElementById(id).classList.add('active'); 
-            
-            if(['home','products','reports'].includes(id)) { 
-                document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); 
-                document.getElementById('nav-'+id).classList.add('active'); 
-            }
-            
-            if(id === 'home') renderHistory();
-            if(id === 'products') requestAnimationFrame(() => renderProducts(false));
-            if(id === 'reports') updateReports();
+            document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); 
+            if(['home','products','reports'].includes(id)) { document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); document.getElementById('nav-'+id).classList.add('active'); }
             if(id === 'trashSec') renderTrash();
-            if(id === 'customersSec') renderCustomers();
-            if(id === 'customerDetailsSec' && currentCustomerDetailIndex > -1) {
-                if(customers[currentCustomerDetailIndex]) renderCustomerDetails(); 
-            }
         }
     </script>
 </body>
